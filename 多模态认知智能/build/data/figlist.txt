@@ -1,0 +1,150 @@
+﻿===== seeclick
+  S1.F1 imgs=['2401.10935v2/mainfig.png'] :: Figure 1: Text-based agents select target elements from structured texts, occasionally augmented with screenshots. SeeClick employ
+  S2.F2 imgs=['2401.10935v2/framework.png'] :: Figure 2: Overview of our universal visual GUI agent SeeClick. (a) depicts the framework of SeeClick and GUI grounding pre-trainin
+  S3.F3 imgs=['2401.10935v2/webdata.png'] :: Figure 3: Example of two types of elements automatically collected from the webpage.
+  [TABLE-html] S3.T1: Table 1: Results of different LVLMs on ScreenSpot. The best results in each column are highlighted in bold. Be
+  S4.F4 imgs=['2401.10935v2/screenspot.png'] :: Figure 4: Statistic of our proposed GUI grounding benchmark ScreenSpot. The left illustrates the diverse GUI environments included
+  S5.F5 imgs=[] :: Figure 5: Comparison of SeeClick and Qwen-VL on MiniWob. Tasks marked with yellow shadows feature dynamic webpage layouts, simulat
+  [TABLE-html] S5.T2: Table 2: Average scores of different methods on MiniWob. The best results in each setting are bold. Methods ac
+  [TABLE-html] S5.T3: Table 3: Average scores of different methods on AITW. ClickAcc calculates the accuracy of click operation. The
+  [TABLE-html] S5.T4: Table 4: Comparsion of methods on Mind2Web. The best results in each column are bold. Improvements of SeeClick
+  S5.F6 imgs=['2401.10935v2/figures/grounding2agent.png'] :: Figure 6: The correlation between agent tasks performance improvement and enhanced grounding ability.
+  [TABLE-html] S5.T5: Table 5: Separate v.s. unified training performance.
+  [TABLE-html] A1.T6: Table 6: All training data used by SeeClick.
+  A1.F7 imgs=['2401.10935v2/task_case.png'] :: Figure 7: Examples of SeeClick pre-training tasks.
+  A1.F8 imgs=['2401.10935v2/screenspot_seeclick_case.png'] :: Figure 8: SeeClick on ScreenSpot. Blue dashed boxes represent the ground truth bounding boxes, while green and red pointers indica
+  A2.F9 imgs=['2401.10935v2/figures/screenspot_analyse.png'] :: Figure 9: Distance distribution of prediction point to ground truth. Most incorrect predictions are also close to the answer, sugg
+  A3.SS1.fig1 imgs=['2401.10935v2/task_prompt.png'] :: 
+  [TABLE-html] A3.T7: Table 7: Comparison on the origin split of AITW.
+  [TABLE-html] A3.T8: Table 8: Mean scores across 55 MiniWob tasks.
+  A3.F10.fig1 imgs=['2401.10935v2/screenspot_case.png'] :: Figure 10: More examples of GUI grounding benchmark ScreenSpot.
+  A3.F11.fig1 imgs=['2401.10935v2/miniwob_case.png'] :: Figure 11: Example episodes of SeeClick on MiniWob. The model’s prediction output is below the screenshot, with action_type 4 indi
+  A3.F12.fig1 imgs=['2401.10935v2/aitw_case.png'] :: Figure 12: Example episodes of SeeClick on AITW. The model’s prediction output is below the screenshot, with action_type 4 indicat
+  A3.F13.fig1 imgs=['2401.10935v2/mind2web_case.png'] :: Figure 13: Example episodes of SeeClick on Mind2Web. The model’s prediction output is below the screenshot, with action_type 4 ind
+===== showui
+  S0.F2 imgs=['2411.17465v1/teaser.png'] :: Figure 1: ShowUI is a Vision-Language-Action model for GUI Automation. Given an environment screenshot, ShowUI efficiently process
+  S1.F3 imgs=['2411.17465v1/vla.png'] :: Figure 3: Illustration of ShowUI. Given a user task query, a pre-defined action space, and an initial screenshot as observation, S
+  alg1 imgs=[] :: Algorithm 1 Find Connected Components on UI-Graph
+  S2.F4 imgs=['2411.17465v1/left.png'] :: (a) UI Connected Graph adaptively assigns connected components based on the informativeness of screenshots.
+  S2.F4.sf2 imgs=[] :: (b) Two representative token compression methods, where patches of the same color indicate the same component and are redundant to
+  S2.F5 imgs=['2411.17465v1/figures/uigraph/mobile_0affae67-191e-43fa-890d-778555ffbab0_1484x672_1272_781.png'] :: (a) 1272 tokens →\rightarrow 781 components
+  S2.F5.sf2 imgs=['2411.17465v1/figures/uigraph/mobile_3b5ab7d3-8e84-4be1-83ba-801882db294b_1512x672_1296_359.png'] :: (b) 1272 tokens →\rightarrow 359 components
+  S2.F5.sf3 imgs=['2411.17465v1/figures/uigraph/mobile_0b63fa69-df33-442d-b7ea-9393432f71ea_1484x672_1272_265.png'] :: (c) 1272 tokens →\rightarrow 265 components
+  S2.F5.sf4 imgs=['2411.17465v1/figures/uigraph/mobile_1c87bbf1-afc8-4fe3-aaf0-d3bacc52a2bf_1512x672_1296_175.png'] :: (d) 1272 tokens →\rightarrow 175 components
+  S2.F5.sf5 imgs=['2411.17465v1/figures/uigraph/pc_01c641cb-aa78-4bae-80ea-dda820dd00eb_532x952_646_281.png'] :: (e) 646 tokens →\rightarrow 281 components
+  S2.F5.sf6 imgs=['2411.17465v1/figures/uigraph/pc_5da8f8cd-8ba2-490a-86e0-5c82421a9bee_532x952_646_230.png'] :: (f) 646 tokens →\rightarrow 230 components
+  S2.F5.sf7 imgs=['2411.17465v1/figures/uigraph/web_2bda50e8-15d0-473a-a8cb-bd0777963756_756x1344_1296_740.png'] :: (g) 1296 tokens →\rightarrow 740 components
+  S2.F5.sf8 imgs=['2411.17465v1/figures/uigraph/web_0c5f692d-4c32-4533-ac2a-d6f8d7c6d7c1_756x1344_1296_369.png'] :: (h) 1296 tokens →\rightarrow 369 components
+  S2.F6 imgs=[] :: Figure 6: Illustration of Interleaved Vision-Text-Action Streaming. The visual tokens in screenshots are significantly longer (e.g
+  S2.F7 imgs=['2411.17465v1/gpt4o.png'] :: Figure 7: We derive three types of query (appearance, spatial relationship, and intention) from raw annotation, assisted by GPT-4o
+  S2.F8 imgs=['2411.17465v1/figures/gpt4o/weather.png'] :: (a) Example of Weather. Original: ‘visibility’; Appearance: “A rectangular box with 28 km in white text.”; Spatial: “Positioned be
+  S2.F8.sf2 imgs=['2411.17465v1/figures/gpt4o/stock.png'] :: (b) Example of Stocks. Original: ‘Share option-health insurance’; Appearance: “Three vertical dots icon on a dark background.”; Sp
+  S2.F8.sf3 imgs=['2411.17465v1/figures/gpt4o/wechat.png'] :: (c) Example of WeChat. Original: ‘expand_profile’; Appearance: “A rounded gray button with a person icon.”; Spatial: “Located at t
+  S2.F8.sf4 imgs=['2411.17465v1/figures/gpt4o/vlc.png'] :: (d) Example of VLC. Original: ‘Play’; Appearance: “White triangle icon within a black circular button.”; Spatial: “Located at the 
+  S2.F8.sf5 imgs=['2411.17465v1/figures/gpt4o/terminal.png'] :: (e) Example of Terminal. Original: ‘create_new_tab’; Appearance: “A small ’+’ icon in a gray tab bar.”; Spatial: “Located at the f
+  S2.F8.sf6 imgs=['2411.17465v1/figures/gpt4o/todo.png'] :: (f) Example of Todo. Original: ‘view as list’; Appearance: “A gray, vertical button with a box and lines icon.”; Spatial: “Positio
+  [TABLE-html] S2.T1: Table 1: Overview of our instruction-tuning data. #Sample indicates the number of the task instance (screensho
+  [TABLE-html] S3.T2: Table 2: Zero-shot grounding on Screenspot. * means Omniparser use GPT-4V. “Size” refers to model size. ShowUI
+  [TABLE-html] S3.T3: Table 3: Performance of Mobile Navigation [36], where gray color indicates these methods either using HTML inp
+  [TABLE-html] S3.T5: Table 4: Web Navigation on Mind2Web. The gray correspond to methods that required HTML text inputsor rely on c
+  S3.T5.fig2 imgs=[] :: Table 5: Results on online navigation MiniWob on 35-tasks split following SeeClick [11]. ShowUI †\dagger denotes our variant utili
+  S3.F9 imgs=[] :: (g) Comparison between different visual tokens compression methods. ‘#Vis.ctx’ represents the avg. length of visual tokens across 
+  S3.F9.fig2 imgs=[] :: (h) Different insertion layers.
+  S3.F9.fig3 imgs=[] :: (i) Different selection ratio.
+  S3.F11 imgs=['2411.17465v1/figures/streaming-history-grounding.png'] :: Figure 10: Impact by Interleaved action-query streaming on Grounding task: trained with 119K grounding data, Eval with Screenspot.
+  S3.F11.fig2 imgs=['2411.17465v1/figures/streaming-history-navigation.png'] :: Figure 11: Impact by Interleaved action-visual streaming on Navigation task: trained with GUIAct, Eval with AITW.
+  [TABLE-html] S3.T6: Table 6: Effect by individual training data on Screenspot.
+  S3.F12 imgs=['2411.17465v1/figures/screenspot/True_desktop_icon_screenspot_216_open_wechat.png'] :: (a) ✓ Instruction: “Open wechat”. With instruction-tuning, ShowUI can recognize the appearance of the WeChat icon.
+  S3.F12.sf2 imgs=['2411.17465v1/figures/screenspot/True_desktop_icon_screenspot_148_rotate_left.png'] :: (b) ✓ Instruction: “Rotate left”. ShowUI distinguishes the correct operator among multiple abstract symbols.
+  S3.F12.sf3 imgs=['2411.17465v1/figures/screenspot/False_desktop_icon_screenspot_190_zoom_in.png'] :: (c) ✗ Instruction: “Zoom in”. The model visually confuses the difference between zoom in and zoom out.
+  S3.F12.sf4 imgs=['2411.17465v1/figures/screenspot/False_desktop_text_screenspot_158_sign_in.png'] :: (d) ✗ Instruction: “Sign in”. There are two possible sign-in elements, but the query lacks sufficient information to determine the
+  S3.F12.sf5 imgs=['2411.17465v1/figures/screenspot/True_web_icon_screenspot_402_view_help_for_email_account.png'] :: (e) ✓ Instruction: “view help for email account”. ShowUI is able to associate “view help” with question mark clickable element.
+  S3.F12.sf6 imgs=['2411.17465v1/figures/screenspot/False_web_icon_screenspot_1_view_my_account.png'] :: (f) ✗ Instruction: “view my account”. ‘View my account’ could be interpreted as ‘Click Your Profile’ or ‘User Profile’ (top right)
+  S3.F13 imgs=['2411.17465v1/figures/screenspot/True_mobile_icon_screenspot_125_forwarding.png'] :: (a) ✓ Instruction: “Forwarding”. ShowUI can identify what a forwarding button should look like.
+  S3.F13.sf2 imgs=['2411.17465v1/figures/screenspot/True_mobile_icon_screenspot_58_open_allow_siri_when_locked.png'] :: (b) ✓ Instruction: “Open allow siri when locked”. ShowUI identifies the clickable element instead of the text itself.
+  S3.F13.sf3 imgs=['2411.17465v1/figures/screenspot/False_mobile_text_screenspot_306_insert_from_link.png'] :: (c) ✗ Instruction: “Insert from link”. The query being confusing as it contain both “Insert from” and “link”
+  S3.F13.sf4 imgs=['2411.17465v1/figures/screenspot/False_mobile_text_screenspot_452_show_softwares.png'] :: (d) ✗ Instruction: “Show softwares”. The screenshot includes two software interfaces, causing confusion for the model.
+===== aguvis
+  S1.F1 imgs=['2412.04454v2/MainFigure.png'] :: Figure 1: Overview of Aguvis unified GUI interaction framework for autonomous GUI agents.
+  S2.F2 imgs=['2412.04454v2/data_pipeline.png'] :: Figure 2: Aguvis Data Collection augmentation pipeline for two-stage training data.
+  [TABLE-html] S2.T1: Table 1: Comparison of various planners and grounding methods on ScreenSpot across various device and input mo
+  [TABLE-html] S2.T2: Table 2: Performance comparison on Multimodal Mind2Web across different settings. We report element accuracy (
+  [TABLE-html] S3.T3: Table 3: Step Accuracy of out-of-domain data on AndroidControl under high-level tasks and low-level tasks. Bes
+  [TABLE-html] S3.T4: Table 4: Task Success Rate (SR) and efficiency costs on Mind2Web-Live. Cost is calculated by dividing the mode
+  [TABLE-html] S3.T5: Table 5: Task Success Rates (SR) on AndroidWorld (AW) and MobileMiniWob(MMW). Best results are in bold.
+  [TABLE-html] S4.T6: Table 6: Ablation on Aguvis-7B on MM-Mind2Web and AndroidControl benchmarks. We report the step success rate. 
+  [TABLE-html] S4.T7: Table 7: Ablation study on Multimodal-Mind2Web, analyzing the impact of training data from different device do
+  [TABLE-html] S4.T8: Table 8: Success rate on the OSWorld benchmark in the screenshot-only setting.
+  S4.F3 imgs=[] :: Figure 3: Comparison of Input Tokens per Step and USD Efficiency in GUI Interaction. The bar chart shows the input tokens required
+  S4.F4 imgs=[] :: Figure 4: Error analysis on Screenspot under the self-plan setting.
+  [TABLE-html] A1.T9: Table 9: Default standard pyautogui actions 𝒜\mathcal{A} with pluggable actions.
+  [TABLE-html] A1.T10: Table 10: The grounding split of Aguvis Data Collection. Each example in this split consists of a single-step 
+  [TABLE-html] A1.T11: Table 11: The planning & reasoning split of Aguvis Data Collection.
+  A2.F5 imgs=['2412.04454v2/augmentation_err.png'] :: Figure 5: Examples of augmented planning and reasoning data generated by GPT-4o. The position of the mouse in the image represents
+  A3.F6 imgs=['2412.04454v2/training_data_schema.png'] :: Figure 6: Compared to the schema of exisiting gui agent data (left), the schema of Aguvis planning & reasoning data (right) includ
+  [TABLE-html] A4.T12: Table 12: Prompt used for the planning model in Mind2Web-Live, modified from the prompt in (Drouin et al., 202
+  [TABLE-html] A4.T13: Table 13: Prompts used for the planning model in AndroidWorld, modified from the prompt in (Rawles et al., 202
+  [TABLE-html] A5.T14: Table 14: Ablation study of AguvisQwen2-VL\textsc{Aguvis}_{\textsc{Qwen2-VL}} on training strategy.
+  [TABLE-html] A5.T15: Table 15: Ablation study of AguvisLLaVA-OV\textsc{Aguvis}_{\textsc{LLaVA-OV}} on training strategy.
+  [TABLE-html] A5.T16: Table 16: Ablation Study of The Impact of Mobile Data on MM-Mind2Web.
+  [TABLE-html] A5.T17: Table 17: Ablation Study of the Impact of Inner Monologue.
+  A5.F7 imgs=['2412.04454v2/selfplan.png'] :: Figure 7: Benefits of inner monologue in autonomous GUI interactions across Desktop, Website, and Mobile environments. Gray indica
+  A5.F8 imgs=['2412.04454v2/Aguvis_m2w_traj.png'] :: Figure 8: Example of Aguvis-72B as planner and grounder executing on Mind2Web-Live task. Due to space limitations, we present here
+  A5.F9 imgs=['2412.04454v2/4o-Aguvis_m2w_traj.png'] :: Figure 9: Example of GPT-4o as planner and Aguvis-7B as grounder executing on Mind2Web-Live task.
+  A5.F10 imgs=['2412.04454v2/Aguvis_androidworld_traj.png'] :: Figure 10: Example of Aguvis-72B as planner and grounder executing on AndroidWorld task. Due to space limitations, we present here
+  A5.F11 imgs=['2412.04454v2/4o-Aguvis_androidworld_traj.png'] :: Figure 11: Example of GPT-4o as planner and Aguvis-7B as grounder executing on AndroidWorld task.
+  A5.F12 imgs=['2412.04454v2/realworld_1.png', '2412.04454v2/realworld_2.png'] :: Figure 12: Case of Aguvis generalization in real-world scenarios: closing cookie pop-ups, which is an out-of-domain situation in o
+===== sspro
+  S0.F1 imgs=[] :: (a) Software categories and the number of tasks.
+  S0.F1.sf2 imgs=[] :: (b) Resolution distribution.
+  S0.F1.sf3 imgs=[] :: (c) Results of representative GUI Grounding models across 6 categories of applications.
+  S1.F2 imgs=[] :: Figure 2: Performance of the expert GUI grounding models SeeClick Cheng et al. (2024), OS-Atlas Wu et al. (2024), UGround Gou et a
+  S1.F3 imgs=['2504.07981v1/screenspot-example.png'] :: (a) ScreenSpot
+  S1.F3.sf2 imgs=['2504.07981v1/screenspot-pro-example.png'] :: (b) ScreenSpot-Pro (Ours)
+  S3.T1 imgs=['2504.07981v1/figures/symbols/apps/quartus.png', '2504.07981v1/figures/symbols/apps/fl_studio.png', '2504.07981v1/figures/symbols/apps/davinci_resolve.png'] :: Table 1: List of software collected in ScreenSpot-Pro.
+  S3.F4 imgs=['2504.07981v1/visual_search.png'] :: Figure 4: Comparing ScreenSeekeR (bottom) with the plain model prediction (top left) and ReGround (top right). The task is “delete
+  alg1 imgs=[] :: Algorithm 1 ScreenSeekeR
+  S5.T2 imgs=['2504.07981v1/figures/symbols/dev.png', '2504.07981v1/figures/symbols/creative.png', '2504.07981v1/figures/symbols/cad.png'] :: Table 2: Model Performance by Software. The abbreviations used in the table are defined in Table 1.
+  S5.T3 imgs=['2504.07981v1/figures/symbols/dev.png', '2504.07981v1/figures/symbols/creative.png', '2504.07981v1/figures/symbols/cad.png'] :: Table 3: Performance breakdown of various models across application categories on ScreenSpot-Pro.
+  S5.T4 imgs=['2504.07981v1/figures/symbols/dev.png', '2504.07981v1/figures/symbols/creative.png', '2504.07981v1/figures/symbols/cad.png'] :: Table 4: Comparison of methods on ScreenSpot-Pro with OS-Atlas-7B.
+  [TABLE-html] S5.T5: Table 5: Ablation of crop size in ReGround.
+  A1.T6 imgs=['2504.07981v1/figures/symbols/dev.png', '2504.07981v1/figures/symbols/creative.png', '2504.07981v1/figures/symbols/cad.png'] :: Table 6: Performance of GUI grounding models with Chinese instructions. The abbreviations used in the table are defined in Table 1
+  [TABLE-html] A3.T7: Table 7: Position Inference Prompt
+  [TABLE-html] A3.T8: Table 8: Result checking Prompt
+  A4.F5 imgs=['2504.07981v1/appendix_image/screenshot_2024-12-05_23-12-15.jpg'] :: Instruction: Blur Dissolve. Application: davinci Type: icon Bounding Box: [460, 1344, 709, 1375]
+  A4.F5.fig2 imgs=['2504.07981v1/appendix_image/screenshot_2024-12-03_15-15-02.jpg'] :: Instruction: Refresh the file explorer. Application: vscode Type: icon Bounding Box: [473, 183, 503, 219]
+  A4.F5.fig3 imgs=['2504.07981v1/appendix_image/screenshot_2024-11-18_13-03-48.jpg'] :: Instruction: choose chord type for 1. Application: fruitloops Type: text Bounding Box: [853, 652, 897, 677]
+  A4.F5.fig4 imgs=['2504.07981v1/appendix_image/screenshot_2024-12-16_00-09-09.jpg'] :: Instruction: Execute Python scripts. Application: unreal engine Type: text Bounding Box: [246, 2035, 377, 2054]
+  A4.F5.fig5 imgs=['2504.07981v1/appendix_image/screenshot_2024-11-27_17-00-05.jpg'] :: Instruction: Change the coordinate mode of the object. Application: blender Type: icon Bounding Box: [803, 54, 882, 71]
+  A4.F5.fig6 imgs=['2504.07981v1/appendix_image/screenshot_2024-12-07_22-56-09.jpg'] :: Instruction: unlink audio and video. Application: premiere Type: text Bounding Box: [1499, 592, 1801, 613]
+  A4.F6 imgs=['2504.07981v1/appendix_image/screenshot_2024-11-28_18-58-09.jpg'] :: Instruction: restart from CD. Application: VMWare Type: text Bounding Box: [2024, 695, 2188, 718]
+  A4.F6.fig2 imgs=['2504.07981v1/appendix_image/screenshot_2024-10-23_10-24-00.jpg'] :: Instruction: Change model. Application: macOS Type: text Bounding Box: [1109, 211, 1209, 236]
+  A4.F6.fig3 imgs=['2504.07981v1/appendix_image/screenshot_2024-12-06_23-55-51.jpg'] :: Instruction: select the correct deb package to download according to the error message in the terminal. Application: linux common 
+  A4.F6.fig4 imgs=['2504.07981v1/appendix_image/screenshot_2024-10-25_15-46-53.jpg'] :: Instruction: Show comments. Application: powerpoint Type: text Bounding Box: [614, 72, 681, 136]
+  A4.F6.fig5 imgs=['2504.07981v1/appendix_image/screenshot_2024-12-05_13-48-53.jpg'] :: Instruction: disable masking. Application: origin Type: icon Bounding Box: [998, 2078, 1021, 2097]
+  A4.F6.fig6 imgs=['2504.07981v1/appendix_image/screenshot_2024-12-06_17-33-35.jpg'] :: Instruction: select the SM1.smf file in Quartus window. Application: quartus Type: text Bounding Box: [1248, 270, 1365, 289]
+  A5.F7 imgs=['2504.07981v1/figures/annotator_example.png'] :: Figure 7: An example of the annotation tool. When activated, the tool captures a screenshot and overlays it on the screen, allowin
+===== guiactor
+  S0.F1 imgs=['2506.03143v1/fig1_version2.png'] :: Figure 1: Left: Model performance vs. training data scale on the ScreenSpot-Pro benchmark. Higher and more left is better; larger 
+  S3.F2 imgs=[] :: (a) Illustration of attention-based action head.
+  S3.F2.sf2 imgs=['2506.03143v1/multipatch_v1.png'] :: (b) Image Patch Labels
+  [TABLE-html] S5.T1: Table 1: Performance comparison on ScreenSpot-Pro, which features higher-resolution interfaces and greater dom
+  [TABLE-html] S5.T2: Table 2: Performance comparison on ScreenSpot.
+  [TABLE-html] S5.T3: Table 3: Performance comparison on ScreenSpot-v2. † indicates results obtained from our own evaluation of the 
+  [TABLE-html] S5.T4: Table 4: Performance comparison of models based on the Qwen-2.5-VL backbone.
+  S5.F3 imgs=[] :: Figure 3: Accuracy Progression Over Training Steps.
+  [TABLE-html] S5.T5: Table 5: Analysis on lightweight training (-LiteTrain), where the backbone VLM (i.e., Qwen-2-VL) is frozen, an
+  [TABLE-html] S5.T6: Table 6: Ablation study on ScreenSpot-Pro, ScreenSpot, and ScreenSpot-v2.
+  S5.F4 imgs=[] :: (a) Hit@1 and Hit@3 for different models.
+  S5.F4.sf2 imgs=['2506.03143v1/figures/attention_weight_multiple.png'] :: (b) GUI-Actor can capture multiple potential regions.
+  LST1 imgs=[] :: Listing 1: Python code for overlaying the attention score map on the image.
+  A3.F5 imgs=['2506.03143v1/figures/attention_map1.png'] :: (a) ScreenSpot: "click the button to create a new project"
+  A3.F5.sf2 imgs=['2506.03143v1/figures/attention_map2.png'] :: (b) ScreenSpot-Pro: "restart from CD"
+  A3.F5.sf3 imgs=['2506.03143v1/figures/attentionmap_example_3.png'] :: (c) ScreenSpot-Pro: "confirm sort"
+  A3.F5.sf4 imgs=['2506.03143v1/figures/attentionmap_example4.png'] :: (d) ScreenSpot-Pro: "select the legend of the plot"
+  [TABLE-html] A4.T7: Table 7: Overview of training datasets used for GUI-Actor.
+  [TABLE-html] A6.T8: Table 8: Overview of the dataset used to train our Grounding Verifier, including both positive and negative ex
+  A6.F6 imgs=['2506.03143v1/verifier_data.png'] :: Figure 6: Illustration of positive and negative examples used to train the grounding verifier.
+  [TABLE-html] A7.T9: Table 9: Verifier Self-aggregation on ScreenSpot-Pro.
+  A7.F7 imgs=[] :: Figure 7: Comparison with AGUVIS using the verifier. AGUVIS inferences 21 times for verification. In contrast, GUI-Actor performs 
+  [TABLE-html] A8.T10: Table 10: Task Success Rate on the OSWorld-W subset (49 live Windows GUI tasks). GUI-Actor significantly outpe

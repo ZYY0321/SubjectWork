@@ -1,0 +1,160 @@
+﻿===== seeclick S5.T4: Table 4: Comparsion of methods on Mind2Web. The best results in each column are bold . Improvements of SeeClick over LVL
+Methods | w/o HTML | Cross-Task | Cross-Website | Cross-Domain
+Ele.Acc | Op.F1 | Step SR | Ele.Acc | Op.F1 | Step SR | Ele.Acc | Op.F1 | Step SR
+MindAct (gen) | ✗ | 20.2 | 52.0 | 17.5 | 13.9 | 44.7 | 11.0 | 14.2 | 44.7 | 11.9
+MindAct | ✗ | 55.1 | 75.7 | 52.0 | 42.0 | 65.2 | 38.9 | 42.1 | 66.5 | 39.6
+GPT-3.5-Turbo | ✗ | 20.3 | 56.6 | 17.4 | 19.3 | 48.8 | 16.2 | 21.6 | 52.8 | 18.6
+GPT-4 | ✗ | 41.6 | 60.6 | 36.2 | 35.8 | 51.1 | 30.1 | 37.1 | 46.5 | 26.4
+Qwen-VL | ✓ | 15.9 | 86.7 | 13.3 | 13.2 | 83.5 | 9.2 | 14.1 | 84.3 | 12.0
+SeeClick | ✓ | 28.3 | 87.0 | 25.5 | 21.4 | 80.6 | 16.4 | 23.2 | 84.8 | 20.8
+===== seeclick S5.T5: Table 5: Separate v.s. unified training performance.
+ | MiniWob | AITW | Mind2web
+Qwen-VL separate | 48.4 | 54.3 | 11.5
+SeeClick separate | 67.0 | 59.3 | 20.9
+SeeClick unified | 64.1 | 57.1 | 19.5
+===== showui S3.T5.fig1: Table 4 : Web Navigation on Mind2Web. The gray correspond to methods that required HTML text inputsor rely on close-sour
+Method | FT? | Cross-Task | Cross-Website | Cross-Domain
+Ele.Acc | Op.F1 | Step.SR | Ele.Acc | Op.F1 | Step.SR | Ele.Acc | Op.F1 | Step.SR
+MindAct [ 12 ] | – | 55.1 | 75.7 | 52.0 | 42.0 | 65.2 | 38.9 | 42.1 | 66.5 | 39.6
+GPT-4 [ 32 ] | – | 41.6 | 60.6 | 36.2 | 35.8 | 51.1 | 30.1 | 37.1 | 46.5 | 26.4
+OmniParser [ 31 ] | * | 42.4 | 87.6 | 39.4 | 41.0 | 84.8 | 36.5 | 45.5 | 85.7 | 42.0
+CogAgent [ 17 ] | ✓ | 22.4 | 53.0 | 17.6 | 18.4 | 42.4 | 13.4 | 20.6 | 42.0 | 15.5
+Qwen-VL [ 4 ] | ✓ | 15.9 | 86.7 | 13.3 | 13.2 | 83.5 | 9.2 | 14.1 | 84.3 | 12.0
+SeeClick [ 11 ] | ✓ | 28.3 | 87.0 | 25.5 | 21.4 | 80.6 | 16.4 | 23.2 | 84.8 | 20.8
+Qwen2-VL-2B [ 41 ] | ✓ | 37.7 | 86.4 | 33.2 | 36.0 | 79.2 | 27.6 | 36.3 | 81.8 | 30.7
+ShowUI † | ✓ | 39.7 | 88.0 | 36.9 | 41.0 | 83.6 | 34.2 | 38.9 | 85.3 | 34.1
+ShowUI | ✓ | 39.9 | 88.6 | 37.2 | 41.6 | 83.5 | 35.1 | 39.4 | 86.8 | 35.2
+ShowUI-ZS | ✗ | 21.4 | 85.2 | 18.6 | 21.9 | 81.9 | 16.8 | 24.4 | 83.9 | 21.4
+===== showui S3.T5.fig2: Table 5 : Results on online navigation MiniWob on 35-tasks split following SeeClick [ 11 ] . ShowUI † denotes our varian
+Method | FT? | Score
+CC-Net(SL) [ 19 ] | ✓ | 23.4
+Pix2Act [ 39 ] | ✓ | 55.2
+Qwen-VL [ 4 ] | ✓ | 48.4
+SeeClick [ 11 ] | ✓ | 67.0
+Qwen2-VL-2B [ 41 ] | ✓ | 66.8
+ShowUI † | ✓ | 70.4
+ShowUI | ✓ | 71.5
+ShowUI-ZS | ✗ | 27.1
+===== showui S3.F9.fig1: (g) Comparison between different visual tokens compression methods. ‘#Vis.ctx’ represents the avg. length of visual toke
+Method | Strategy | #Vis.Ctx. | Train.Speedup | Test-time? | Screenspot
+Baseline | N/A | 1344.0 | 1 × | N/A | 70.8
+Token Merge | UI-Graph | 852.8 | 1.6 × |  | 42.3
+✓ | 34.7
+Token Selection | Random | 941.5 | 1.5 × |  | 65.3
+✓ | 56.2
+UI-Graph | 947.4 | 1.5 × |  | 70.4
+✓ | 64.9
+===== showui S3.F9.fig2: (h) Different insertion layers.
+Insertion | #layers | Screenspot
+All | 28 | 65.7
+Early | 14 | 68.2
+Late | 14 | 67.6
+Cross | 14 | 70.5
+===== showui S3.F9.fig3: (i) Different selection ratio.
+Ratio | #Visual Ctx. | Screenspot
+0 | 1344.0 | 70.8
+0.25 | 1185.2 | 70.6
+0.5 | 947.4 | 70.4
+0.75 | 848.6 | 68.3
+1.0 | 762.1 | 64.5
+===== showui S3.T6: Table 6 : Effect by individual training data on Screenspot.
+Training Data | #Sample | #Ele. | Mobile | Desktop | Web | Avg.
+Text | Icon | Text | Icon | Text | Icon
+AMEX | 97K | 1.06M | 90.1 | 66.8 | 78.8 | 50.7 | 78.3 | 55.3 | 70.0
+Web (Seeclick [ 11 ] ) | 270K | 3.0M | 83.9 | 61.1 | 70.6 | 47.9 | 73.0 | 56.3 | 65.5
+Web (text+vis) | 22K | 926K | 85.7 | 60.7 | 75.8 | 50.0 | 74.4 | 52.9 | 66.6
+Web (vis) | 22K | 576K | 83.6 | 60.3 | 75.3 | 60.3 | 72.4 | 62.1 | 69.0
+OmniAct | 100 | 2K | 85.7 | 59.8 | 78.4 | 52.1 | 79.6 | 52.9 | 68.7
+OmniAct (diverse) | 100 | 8K | 88.3 | 66.8 | 76.3 | 57.9 | 79.1 | 57.3 | 70.9
+Joint-Training | 119K | 1.6M | 90.8 | 66.4 | 75.3 | 51.4 | 80.0 | 63.1 | 71.2
+Balanced Sampling | 119K | 1.6M | 91.6 | 69.0 | 81.8 | 59.0 | 83.0 | 65.5 | 74.9
+===== aguvis S2.T1: Table 1: Comparison of various planners and grounding methods on ScreenSpot across various device and input modalities. 
+Planner | Grounder | Mobile | Desktop | Web | Avg
+Text | Icon/Widget | Text | Icon/Widget | Text | Icon/Widget
+- | GPT-4 | 22.6 | 24.5 | 20.2 | 11.8 | 9.2 | 8.8 | 16.2
+GPT-4o | 20.2 | 24.9 | 21.1 | 23.6 | 12.2 | 7.8 | 18.3
+CogAgent | 67.0 | 24.0 | 74.2 | 20.0 | 70.4 | 28.6 | 47.4
+SeeClick | 78.0 | 52.0 | 72.2 | 30.0 | 55.7 | 32.5 | 53.4
+Qwen2-VL | 75.5 | 60.7 | 76.3 | 54.3 | 35.2 | 25.7 | 55.3
+UGround | 82.8 | 60.3 | 82.5 | 63.6 | 80.4 | 70.4 | 73.3
+ | Aguvis -G-7B | 88.3 | 78.2 | 88.1 | 70.7 | 85.7 | 74.8 | 81.8
+GPT-4 | SeeClick | 76.6 | 55.5 | 68.0 | 28.6 | 40.9 | 23.3 | 48.8
+OmniParser | 93.9 | 57.0 | 91.3 | 63.6 | 81.3 | 51.0 | 73.0
+UGround | 90.1 | 70.3 | 87.1 | 55.7 | 85.7 | 64.6 | 75.6
+GPT-4o | SeeClick | 81.0 | 59.8 | 69.6 | 33.6 | 43.9 | 26.2 | 52.3
+UGround | 93.4 | 76.9 | 92.8 | 67.9 | 88.7 | 68.9 | 81.4
+Aguvis -7B | 95.6 | 77.7 | 93.8 | 67.1 | 88.3 | 75.2 | 84.4
+Aguvis -72B | 94.5 | 85.2 | 95.4 | 77.9 | 91.3 | 85.9 | 89.2
+===== aguvis S4.T6: Table 6: Ablation on Aguvis -7B on MM-Mind2Web and AndroidControl benchmarks. We report the step success rate. We provid
+Settings | ScreenSpot | Multimodal-Mind2Web | AndroidControl
+Cross-Task | Cross-Website | Cross-Domain | High-Level | Low-Level
+Aguvis -7B | 84.4 | 60.4 | 54.6 | 56.6 | 61.5 | 80.5
+(a) w/o Stage 2 | 81.8 | 50.9 | 45.2 | 45.3 | 58.0 | 75.6
+(b) w/o Stage 1 | 77.4 | 59.7 | 55.3 | 56.8 | 58.8 | 79.8
+(c) w/o Stage 1 & 2 | 55.3 | 50.9 | 44.9 | 47.7 | 59.1 | 59.2
+(d) w/o Inner Monologue | 79.3 | 55.4 | 53.7 | 54.9 | 60.3 | 69.1
+===== aguvis S4.T7: Table 7: Ablation study on Multimodal-Mind2Web, analyzing the impact of training data from different device domains with
+Data | #Traj. | Task | Website | Domain
+Web + Mobile | 35k | 58.5 | 55.4 | 54.8
+Web Only | 6k | 53.1 | 50.3 | 52.2
+Mind2Web Only | 1k | 50.9 | 44.9 | 47.7
+===== aguvis A5.T14: Table 14: Ablation study of Aguvis Qwen2-VL on training strategy.
+Settings | ScreenSpot | Multimodal-Mind2Web | AndroidControl
+Cross-Task | Cross-Website | Cross-Domain | High-Level | Low-Level
+Stage 1 → 2 | 84.4 | 58.5 | 55.4 | 54.8 | 61.5 | 80.5
+Stage 1 + 2 | 85.0 | 56.1 | 53.1 | 55.6 | 59.2 | 80.9
+w/o Stage 2 | 81.8 | 50.9 | 45.2 | 45.3 | 58.0 | 75.6
+w/o Stage 1 | 77.4 | 59.7 | 55.3 | 55.8 | 58.8 | 79.8
+w/o Stage 1 & 2 | 55.3 | 50.9 | 44.9 | 47.7 | 59.1 | 59.2
+===== aguvis A5.T15: Table 15: Ablation study of Aguvis LLaVA-OV on training strategy.
+Settings | ScreenSpot | Multimodal-Mind2Web | AndroidControl
+Cross-Task | Cross-Website | Cross-Domain | High-Level | Low-Level
+Stage 1 → 2 | 81.2 | 55.3 | 50.0 | 50.8 | 60.7 | 82.4
+w/o Stage 2 | 70.0 | 43.4 | 39.0 | 40.7 | 54.9 | 65.6
+w/o Stage 1 | 71.3 | 42.5 | 40.3 | 42.8 | 61.4 | 80.5
+w/o Stage 1 & 2 | 3.8 | 33.8 | 30.5 | 32.4 | 50.4 | 50.0
+===== sspro S5.T5: Table 5: Ablation of crop size in ReGround.
+Crop Size | 512 × 512 | 768 × 768 | 1024 × 1024 | 1280 × 1280
+OS-Atlas-7B | 25.1 | 34.2 | 40.2 | 40.1
+UGround (7B) | 27.0 | 28.8 | 28.2 | 26.3
+===== guiactor S5.T1: Table 1: Performance comparison on ScreenSpot-Pro , which features higher-resolution interfaces and greater domain shift
+ | Dev | Creative | CAD | Scientific | Office | OS | Avg-Text | Avg-Icon | Avg
+GPT-4o | 0.7 | 0.6 | 1.5 | 1.2 | 0.9 | 0 | 1.3 | 0 | 0.8
+Claude Compute | 12.6 | 16.8 | 11.9 | 25.8 | 26.9 | 8.1 | 23.4 | 7.1 | 17.1
+OS-Atlas-4B | 3.7 | 2.3 | 1.5 | 7.5 | 4.8 | 3.1 | 5.0 | 1.7 | 3.7
+ShowUI-2B | 9.4 | 5.3 | 1.9 | 10.6 | 13.5 | 6.6 | 10.8 | 2.6 | 7.7
+UGround-V1-2B | 27.4 | 26.7 | 14.6 | 34.3 | 38.3 | 17.9 | - | - | 26.6
+UI-TARS-2B | 26.4 | 27.6 | 14.6 | 39.8 | 42.6 | 14.3 | 39.6 | 8.4 | 27.7
+GUI-Actor-2B | 34.8 | 35.5 | 28.4 | 38.2 | 53.9 | 30.6 | 50.7 | 14.1 | 36.7
+GUI-Actor-2B + Verifier | 41.8 | 36.7 | 34.5 | 41.3 | 62.6 | 36.2 | 57.6 | 16.1 | 41.8
+Qwen2-VL-7B | 1.3 | 0.9 | 0.4 | 3.5 | 3.0 | 0.5 | 2.5 | 0.2 | 1.6
+SeeClick-9.6B | 0.3 | 0.6 | 1.9 | 2.0 | 0.9 | 1.5 | 1.8 | 0 | 1.1
+Aria-UI-2-5.3B | 8.4 | 14.7 | 6.1 | 18.1 | 16.1 | 2.6 | 17.1 | 2.0 | 11.3
+OS-Atlas-7B | 17.7 | 17.9 | 10.3 | 24.4 | 27.4 | 16.8 | 28.1 | 4.0 | 18.9
+Aguvis-7B | 16.1 | 21.4 | 13.8 | 34.6 | 34.3 | 19.4 | - | - | 22.9
+UGround-V1-7B | 28.1 | 31.7 | 14.6 | 39 | 49.6 | 24.5 | - | - | 31.1
+UI-TARS-7B | 36.1 | 32.8 | 18.0 | 50.0 | 53.5 | 24.5 | 47.8 | 16.2 | 35.7
+GUI-Actor-7B | 38.8 | 40.2 | 29.5 | 44.5 | 56.5 | 36.2 | 55.8 | 16.4 | 40.7
+GUI-Actor-7B + Verifier | 38.8 | 40.5 | 37.2 | 44.5 | 64.8 | 43.9 | 60.7 | 17.6 | 44.2
+CogAgent-18B | 8.0 | 5.6 | 6.1 | 13.4 | 10.0 | 3.1 | 12.0 | 0.8 | 7.7
+UGround-72B-V1 | 31.1 | 35.8 | 13.8 | 50.0 | 51.3 | 25.5 | - | - | 34.5
+UI-TARS-72B | 40.8 | 39.6 | 17.2 | 45.7 | 54.8 | 30.1 | 50.9 | 17.5 | 38.1
+===== guiactor S5.T5: Table 5: Analysis on lightweight training ( -LiteTrain ), where the backbone VLM ( i.e. , Qwen-2-VL) is frozen, and only
+Method | Updated # of Params | ScreenSpot-Pro | ScreenSpot | ScreenSpot-v2
+GUI-Actor-2B-LiteTrain | 19M | 25.4 | 71.4 | 73.9
+GUI-Actor-2B-LiteTrain + Verifier | 19M | 34.0 | 79.2 | 82.3
+GUI-Actor-7B-LiteTrain | 103M | 22.9 | 73.5 | 74.9
+GUI-Actor-7B-LiteTrain + Verifier | 103M | 35.8 | 81.3 | 83.8
+===== guiactor S5.T6: Table 6: Ablation study on ScreenSpot-Pro , ScreenSpot , and ScreenSpot-v2 .
+ScreenSpot-Pro: | Dev | Creative | CAD | Scientific | Office | OS | Avg
+GUI-Actor-7B | 38.8 | 40.2 | 29.5 | 44.5 | 56.5 | 36.2 | 40.7
+Aguvis-7B (bbox sup.) | 12.4 | 17.0 | 1.5 | 18.1 | 21.7 | 11.7 | 13.8
+Aguvis-7B (point sup.) | 15.7 | 19.4 | 3.8 | 17.3 | 24.4 | 11.7 | 15.6
+ScreenSpot: | Mobile-Text | Mobile-Icon | Desktop-Text | Desktop-Icon | Web-Text | Web-Icon | Avg
+GUI-Actor-7B | 94.9 | 82.1 | 91.8 | 80.0 | 91.3 | 85.4 | 88.3
+Aguvis-7B (bbox sup.) | 92.3 | 73.4 | 92.3 | 76.4 | 92.6 | 74.8 | 84.4
+Aguvis-7B (point sup.) | 92.3 | 79.0 | 93.3 | 71.4 | 92.6 | 75.2 | 85.1
+ScreenSpot-v2: | Mobile-Text | Mobile-Icon | Desktop-Text | Desktop-Icon | Web-Text | Web-Icon | Avg
+GUI-Actor-7B | 96.5 | 84.3 | 91.7 | 84.1 | 93.9 | 82.3 | 89.5
+Aguvis-7B (bbox sup.) | 92.3 | 73.4 | 92.3 | 76.4 | 92.6 | 74.8 | 84.4
+Aguvis-7B (point sup.) | 96.1 | 80.1 | 96.1 | 74.6 | 93.6 | 74.3 | 87.0
