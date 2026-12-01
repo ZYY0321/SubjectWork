@@ -117,7 +117,7 @@ note(s, A, 0.3, `
 
 // ============================================================ 2 outline
 s = slide("引言", "报告提纲");
-[["1", "引言", "研究背景与任务定义 · 认知视角下的 GUI 定位 · 研究脉络"],
+[["1", "引言", "GUI 智能体 · 研究背景与任务定义 · 认知视角下的 GUI 定位 · 研究脉络"],
  ["2", "代表性工作", "2.1 SeeClick　2.2 ShowUI　2.3 Aguvis　2.4 ScreenSpot-Pro　2.5 GUI-Actor"],
  ["3", "综合讨论", "横向比较 · 共性发现 · 开放问题"]].forEach(([n, h, d], i) => {
   const y = 1.75 + i * 1.6;
@@ -129,8 +129,42 @@ s = slide("引言", "报告提纲");
 note(s, A, 0.3, `
 报告分三部分。第一部分介绍问题背景，并从认知的角度梳理 GUI 定位需要哪些能力。第二部分依次介绍五篇工作，其中前三篇由${B}介绍，后两篇由我介绍。第三部分做横向比较和讨论。`);
 
-// ============================================================ 3 background + definition
-s = slide("引言", "1.1 研究背景与任务定义");
+// ============================================================ 3 GUI agent intro
+s = slide("引言", "1.1 GUI 智能体");
+T(s, "GUI 智能体以屏幕截图和用户目标为输入，像人一样通过点击、输入、滚动等操作使用软件，完成多步任务。", { x: 0.5, y: 1.35, w: 12.33, h: 0.5, fontSize: 18, color: K.text, valign: "middle" });
+{
+  const bx = [["用户目标", "“把文档导出为 PDF”"], ["观察", "获取当前屏幕截图"], ["规划", "决定下一步操作什么"], ["定位", "确定在屏幕上的位置"], ["执行", "click / type / scroll"]];
+  const w = 2.1, g = 0.46, x0 = 0.5 + (12.33 - (5 * w + 4 * g)) / 2, y = 2.2, h = 1.05;
+  bx.forEach(([t, d], i) => {
+    const x = x0 + i * (w + g); const hl = i === 3, goal = i === 0;
+    s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: hl ? K.red : goal ? K.pale : K.light }, line: { color: hl ? K.red : K.navy, width: goal ? 0.75 : 0, dashType: goal ? "dash" : "solid" }, objectName: nm("step") });
+    T(s, [{ text: t, options: { fontSize: 19, bold: true, color: hl ? K.white : K.navy, breakLine: true } }, { text: d, options: { fontSize: 13, color: hl ? K.white : K.gray } }],
+      { x, y, w, h, align: "center", valign: "middle", paraSpaceAfter: 2 });
+    if (i < 4) s.addShape(pres.shapes.LINE, { x: x + w + 0.06, y: y + h / 2, w: g - 0.12, h: 0, line: { color: K.navy, width: 1.5, endArrowType: "triangle" }, objectName: nm("arrow") });
+  });
+  // feedback loop: 执行 -> 观察
+  const cx = (i) => x0 + i * (w + g) + w / 2, yb = y + h, yl = y + h + 0.4;
+  s.addShape(pres.shapes.LINE, { x: cx(4), y: yb, w: 0, h: yl - yb, line: { color: K.gray, width: 1.25 }, objectName: nm("loop") });
+  s.addShape(pres.shapes.LINE, { x: cx(1), y: yl, w: cx(4) - cx(1), h: 0, line: { color: K.gray, width: 1.25 }, objectName: nm("loop") });
+  s.addShape(pres.shapes.LINE, { x: cx(1), y: yb, w: 0, h: yl - yb, flipV: true, line: { color: K.gray, width: 1.25, endArrowType: "triangle" }, objectName: nm("loop") });
+  T(s, "界面变化后重新观察，循环直至任务完成", { x: cx(1), y: yl + 0.03, w: cx(4) - cx(1), h: 0.32, fontSize: 13, color: K.gray, align: "center" });
+}
+blocks(s, [{ h: "运行示例：把文档导出为 PDF", items: [
+  ["第 1 步", "规划“打开文件菜单”，定位“文件”按钮"],
+  ["第 2 步", "规划“选择导出”，定位菜单中的“导出”"],
+  ["第 3 步", "规划“选择 PDF 格式”，定位对应选项"],
+] }], { x: 0.5, y: 4.2, w: 6.0, h: 1.75, fs: 16 });
+blocks(s, [{ h: "应用与评测环境", items: [
+  ["应用", "办公流程自动化、软件测试、手机助手、无障碍辅助"],
+  ["网页", "Mind2Web；移动端 AITW；桌面 OSWorld"],
+] }], { x: 6.85, y: 4.2, w: 5.98, h: 1.75, fs: 16 });
+rect(s, 0.5, 6.08, 12.33, 0.52, K.light);
+T(s, "本报告聚焦“定位”一环：规划回答“操作什么”，定位回答“在哪里操作”；定位出错，任务即告失败。", { x: 0.7, y: 6.08, w: 12.0, h: 0.52, fontSize: 16, bold: true, color: K.navy, valign: "middle" });
+note(s, A, 0.6, `
+先简单介绍 GUI 智能体。它以屏幕截图和用户目标为输入，像人一样通过点击、输入和滚动来使用软件，完成多步任务。工作过程是一个循环，观察当前界面，规划下一步做什么，确定在屏幕上的哪个位置操作，然后执行，再观察新的界面。比如把文档导出为 PDF，需要依次点击文件、导出和 PDF 选项，每一步都是先规划、再定位。本报告聚焦其中的定位环节，规划说明要操作什么，定位决定点在哪里，一旦点错，整个任务就会失败。`);
+
+// ============================================================ 4 background + definition
+s = slide("引言", "1.2 研究背景与任务定义");
 btable(s, ["观测方式", "优点", "局限"], [
   ["HTML / DOM", "结构化，含元素语义", "仅限网页；序列长达 4K–6K token"],
   ["无障碍树", "跨应用，直接给出坐标", "依赖应用实现，常缺节点"],
@@ -147,11 +181,11 @@ blocks(s, [
 img(s, "2401_10935_mainfig.png", 7.85, 1.4, 4.98, 4.85, "center", "top");
 cap(s, "基于文本与基于视觉的 GUI 智能体（[1] Fig. 1）", 7.85, 6.3, 4.98);
 note(s, A, 1.1, `
-GUI 智能体获取界面信息有三种方式。HTML 只适用于网页且序列很长，无障碍树依赖应用实现、常缺节点，屏幕截图在所有平台上通用，代价是模型要自己完成定位，这是本报告关注的路线。右图来自 SeeClick，上半部分是从 HTML 中选元素，下半部分是直接输出坐标。
+智能体观察界面有三种方式。HTML 只适用于网页且序列很长，无障碍树依赖应用实现、常缺节点，屏幕截图在所有平台上通用，代价是模型要自己完成定位，这是本报告关注的路线。右图来自 SeeClick，上半部分是从 HTML 中选元素，下半部分是直接输出坐标。
 GUI 定位即给定截图和指令，输出一个归一化的点击位置，落在目标框内为正确。它可以看作指代表达理解在界面上的推广，但界面文本密集、目标很小，按钮的含义由功能而非外观决定，所以通用模型的定位能力难以迁移，GPT-4V 在 ScreenSpot 上只有 16.2%。`);
 
 // ============================================================ 4 cognitive view
-s = slide("引言", "1.2 认知视角下的 GUI 定位");
+s = slide("引言", "1.3 认知视角下的 GUI 定位");
 btable(s, ["认知环节", "在 GUI 场景中的具体难点", "主要涉及的工作"], [
   ["指代理解（语言 → 目标）", "指令可能描述外观、位置或意图，且常有歧义", "ShowUI 三类查询；Aguvis 错误分析"],
   ["细粒度视觉感知", "高分辨率截图、目标极小、视觉 token 冗余", "ShowUI；ScreenSpot-Pro"],
@@ -164,7 +198,7 @@ note(s, A, 0.9, `
 结合本课程认知智能的主题，我们把 GUI 定位拆成五个认知环节。指代理解是把一句话对应到某个元素，指令可能描述外观、位置或意图，也可能有歧义。细粒度感知面对的是高分辨率下的小目标。功能语义知识指很多图标没有文字，必须知道其功能才能找到。推理与视觉搜索对应人先判断大致区域再精确定位的过程。动作表示则是模型最终用什么形式指向目标。右列是五篇文章各自侧重的环节。`);
 
 // ============================================================ 5 lineage
-s = slide("引言", "1.3 研究脉络与文献间的关系");
+s = slide("引言", "1.4 研究脉络与文献间的关系");
 btable(s, ["时间", "工作", "与前作的关系", "推进"], [
   ["2024.01", "SeeClick [1]", "—", "确立任务与 ScreenSpot 基准；证明定位能力决定下游表现"],
   ["2024.11", "ShowUI [2]", "在 ScreenSpot 上评测；与 SeeClick 的网页数据对比", "高效视觉感知与数据配方"],
