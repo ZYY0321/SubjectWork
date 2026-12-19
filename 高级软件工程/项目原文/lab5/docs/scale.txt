@@ -1,0 +1,62 @@
+{
+  from: 'temple',
+  to: 'tower',
+  key: '3bfd874b-42cd-4bc6-be2c-88fcf01c8432'
+}
+/orders 200 b7a3598f-41b5-4529-aa37-98be621b338a 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+{"id":"5c994975-bfd0-4e5b-abed-4efb28796e93","passenger":"p1","quote":{"from":{"id":"temple","name":"静安寺","address":"静安区 · 南京西路","lat":31.2231,"lng":121.4453},"to":{"id":"tower","name":"东方明珠","address":"浦东新区 · 世纪大道","lat":31.2397,"lng":121.4998},"km":7.2,"fen":2760,"minutes":21},"createdAt":1797243877802,"deadline":1797243952802,"status":"WAITING","version":1,"driver":null,"offer":null}
+replicas [ '480ba4469efe' ]
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 87871319-5df9-44f9-b05a-a57d263509a6 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 2e94885e-89e9-4664-8dfe-cc1f31e9cb7d 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 a989606e-1ff1-4f03-a04f-85d98acb4e29 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 45d3abdc-1ca0-4078-a5de-94f4b6e0d708 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+replicas [ '480ba4469efe', '5eb920e3a13a' ]
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 a8a9a973-01c3-4dc8-b3a9-0401f97fc24f 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 11ad1829-c3ca-4369-bbb3-6a8d9d34f112 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 7d0bd308-6c15-438b-8505-8d733c9c14fd 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 e266a913-a6b0-4142-8c33-ebf9f91e1495 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+replicas [ '480ba4469efe' ]
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 d86c75b0-1c0e-4cf2-ac32-3920959ef9a0 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 7fcc35bf-c194-4f96-90c6-aec1702cd1bc 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 57512043-ebc2-4d47-ac94-fa57eb3a089a 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93 200 a6c3cb57-b438-4b24-a360-f7f0b15a035c 5c994975-bfd0-4e5b-abed-4efb28796e93 WAITING
+/orders/5c994975-bfd0-4e5b-abed-4efb28796e93/cancel 200 bebd45c2-1d83-46bb-bc47-7a17b677d640 5c994975-bfd0-4e5b-abed-4efb28796e93 CANCELLED
+query-1  | {"time":"2026-12-14T10:24:43.484Z","event":"response","trace":"a8a9a973-01c3-4dc8-b3a9-0401f97fc24f","name":"query","path":"/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+query-1  | {"time":"2026-12-14T10:24:43.498Z","event":"response","trace":"7d0bd308-6c15-438b-8505-8d733c9c14fd","name":"query","path":"/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+query-1  | {"time":"2026-12-14T10:24:47.351Z","event":"response","trace":"d86c75b0-1c0e-4cf2-ac32-3920959ef9a0","name":"query","path":"/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+query-1  | {"time":"2026-12-14T10:24:47.356Z","event":"response","trace":"7fcc35bf-c194-4f96-90c6-aec1702cd1bc","name":"query","path":"/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+query-1  | {"time":"2026-12-14T10:24:47.360Z","event":"response","trace":"57512043-ebc2-4d47-ac94-fa57eb3a089a","name":"query","path":"/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+query-1  | {"time":"2026-12-14T10:24:47.363Z","event":"response","trace":"a6c3cb57-b438-4b24-a360-f7f0b15a035c","name":"query","path":"/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:37.808Z","event":"response","trace":"b7a3598f-41b5-4529-aa37-98be621b338a","name":"web","path":"/api/orders","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:39.625Z","event":"rpc","trace":"87871319-5df9-44f9-b05a-a57d263509a6","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:39.625Z","event":"response","trace":"87871319-5df9-44f9-b05a-a57d263509a6","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:39.632Z","event":"rpc","trace":"2e94885e-89e9-4664-8dfe-cc1f31e9cb7d","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:39.632Z","event":"response","trace":"2e94885e-89e9-4664-8dfe-cc1f31e9cb7d","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:39.637Z","event":"rpc","trace":"a989606e-1ff1-4f03-a04f-85d98acb4e29","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:39.637Z","event":"response","trace":"a989606e-1ff1-4f03-a04f-85d98acb4e29","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:39.641Z","event":"rpc","trace":"45d3abdc-1ca0-4078-a5de-94f4b6e0d708","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:39.641Z","event":"response","trace":"45d3abdc-1ca0-4078-a5de-94f4b6e0d708","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:43.486Z","event":"rpc","trace":"a8a9a973-01c3-4dc8-b3a9-0401f97fc24f","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:43.486Z","event":"response","trace":"a8a9a973-01c3-4dc8-b3a9-0401f97fc24f","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:43.494Z","event":"rpc","trace":"11ad1829-c3ca-4369-bbb3-6a8d9d34f112","name":"query","method":"GET","url":"http://172.19.0.7:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"5eb920e3a13a","status":200}
+web-1    | {"time":"2026-12-14T10:24:43.494Z","event":"response","trace":"11ad1829-c3ca-4369-bbb3-6a8d9d34f112","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+order-1  | {"time":"2026-12-14T10:24:37.802Z","event":"rpc","trace":"b7a3598f-41b5-4529-aa37-98be621b338a","name":"pricing","method":"POST","url":"http://172.19.0.4:8304/estimate","instance":"pricing","status":200}
+order-1  | {"time":"2026-12-14T10:24:37.802Z","event":"order.changed","id":"5c994975-bfd0-4e5b-abed-4efb28796e93","version":1,"status":"WAITING","driver":null}
+order-1  | {"time":"2026-12-14T10:24:37.804Z","event":"response","trace":"b7a3598f-41b5-4529-aa37-98be621b338a","name":"order","path":"/orders","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+order-1  | {"time":"2026-12-14T10:24:47.370Z","event":"order.changed","id":"5c994975-bfd0-4e5b-abed-4efb28796e93","version":2,"status":"CANCELLED","driver":null}
+order-1  | {"time":"2026-12-14T10:24:47.371Z","event":"response","trace":"bebd45c2-1d83-46bb-bc47-7a17b677d640","name":"order","path":"/orders/5c994975-bfd0-4e5b-abed-4efb28796e93/cancel","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:43.499Z","event":"rpc","trace":"7d0bd308-6c15-438b-8505-8d733c9c14fd","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:43.499Z","event":"response","trace":"7d0bd308-6c15-438b-8505-8d733c9c14fd","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:43.506Z","event":"rpc","trace":"e266a913-a6b0-4142-8c33-ebf9f91e1495","name":"query","method":"GET","url":"http://172.19.0.7:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"5eb920e3a13a","status":200}
+web-1    | {"time":"2026-12-14T10:24:43.506Z","event":"response","trace":"e266a913-a6b0-4142-8c33-ebf9f91e1495","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:47.352Z","event":"rpc","trace":"d86c75b0-1c0e-4cf2-ac32-3920959ef9a0","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:47.353Z","event":"response","trace":"d86c75b0-1c0e-4cf2-ac32-3920959ef9a0","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:47.357Z","event":"rpc","trace":"7fcc35bf-c194-4f96-90c6-aec1702cd1bc","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:47.357Z","event":"response","trace":"7fcc35bf-c194-4f96-90c6-aec1702cd1bc","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:47.360Z","event":"rpc","trace":"57512043-ebc2-4d47-ac94-fa57eb3a089a","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:47.360Z","event":"response","trace":"57512043-ebc2-4d47-ac94-fa57eb3a089a","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:47.363Z","event":"rpc","trace":"a6c3cb57-b438-4b24-a360-f7f0b15a035c","name":"query","method":"GET","url":"http://172.19.0.6:8302/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","instance":"480ba4469efe","status":200}
+web-1    | {"time":"2026-12-14T10:24:47.363Z","event":"response","trace":"a6c3cb57-b438-4b24-a360-f7f0b15a035c","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1    | {"time":"2026-12-14T10:24:47.371Z","event":"rpc","trace":"bebd45c2-1d83-46bb-bc47-7a17b677d640","name":"order","method":"POST","url":"http://172.19.0.2:8301/orders/5c994975-bfd0-4e5b-abed-4efb28796e93/cancel","instance":"order","status":200}
+web-1    | {"time":"2026-12-14T10:24:47.371Z","event":"response","trace":"bebd45c2-1d83-46bb-bc47-7a17b677d640","name":"web","path":"/api/orders/5c994975-bfd0-4e5b-abed-4efb28796e93/cancel","code":200,"order":"5c994975-bfd0-4e5b-abed-4efb28796e93"}
+web-1  | {"time":"2026-12-14T10:24:37.808Z","event":"rpc","trace":"b7a3598f-41b5-4529-aa37-98be621b338a","name":"order","method":"POST","url":"http://172.19.0.2:8301/orders","instance":"order","status":200}

@@ -1,0 +1,279 @@
+{
+  "schema_version": "1.0",
+  "description": "沪程出行微服务架构核心业务事件消息示例集（与 docs/design.md、contracts/events.md 及三张流程时序图完全一致）",
+  "events": [
+    {
+      "event_id": "evt_019a4f10-8101-7000-8000-000000000001",
+      "event_type": "OrderCreated",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T08:59:00.120Z",
+      "trace_id": "trc_20261019_sh_a001",
+      "city_code": "SH",
+      "aggregate_id": "ord_20261019_sh_900124",
+      "producer": "order-service",
+      "payload": {
+        "order_id": "ord_20261019_sh_900124",
+        "parent_order_id": null,
+        "passenger_id": "psg_sh_10294",
+        "quote_id": "qt_20261019_sh_70112",
+        "vehicle_type": "EXPRESS",
+        "pickup": {
+          "lat": 31.23352,
+          "lng": 121.49981,
+          "address": "上海市浦东新区陆家嘴环路1000号"
+        },
+        "dropoff": {
+          "lat": 31.197875,
+          "lng": 121.336319,
+          "address": "上海虹桥国际机场T2航站楼"
+        },
+        "estimated_fare_cents": 6800,
+        "currency": "CNY",
+        "version": 2
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8102-7000-8000-000000000002",
+      "event_type": "DispatchOfferSent",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T08:59:00.480Z",
+      "trace_id": "trc_20261019_sh_a001",
+      "city_code": "SH",
+      "aggregate_id": "ord_20261019_sh_900124",
+      "producer": "dispatch-service",
+      "payload": {
+        "offer_id": "off_20261019_00881",
+        "dispatch_task_id": "dsp_20261019_sh_4401",
+        "order_id": "ord_20261019_sh_900124",
+        "driver_id": "drv_sh_88201",
+        "round_no": 1,
+        "search_radius_meters": 2000,
+        "estimated_fare_cents": 6800,
+        "pickup": {
+          "lat": 31.23352,
+          "lng": 121.49981,
+          "address": "上海市浦东新区陆家嘴环路1000号"
+        },
+        "dropoff": {
+          "lat": 31.197875,
+          "lng": 121.336319,
+          "address": "上海虹桥国际机场T2航站楼"
+        },
+        "expires_at": "2026-10-19T08:59:15.480Z"
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8103-7000-8000-000000000003",
+      "event_type": "OrderAccepted",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T08:59:07.050Z",
+      "trace_id": "trc_20261019_sh_a002",
+      "city_code": "SH",
+      "aggregate_id": "ord_20261019_sh_900124",
+      "producer": "order-service",
+      "payload": {
+        "order_id": "ord_20261019_sh_900124",
+        "version": 3,
+        "passenger_id": "psg_sh_10294",
+        "driver_id": "drv_sh_88201",
+        "vehicle_plate": "沪A·D92817",
+        "quote_id": "qt_20261019_sh_70112",
+        "pickup": {
+          "lat": 31.23352,
+          "lng": 121.49981,
+          "address": "上海市浦东新区陆家嘴环路1000号"
+        },
+        "dropoff": {
+          "lat": 31.197875,
+          "lng": 121.336319,
+          "address": "上海虹桥国际机场T2航站楼"
+        },
+        "estimated_pickup_eta_seconds": 240,
+        "accepted_at": "2026-10-19T08:59:07.000Z"
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8104-7000-8000-000000000004",
+      "event_type": "NoDriverAvailable",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T09:00:30.200Z",
+      "trace_id": "trc_20261019_hz_b019",
+      "city_code": "HZ",
+      "aggregate_id": "ord_20261019_hz_510088",
+      "producer": "dispatch-service",
+      "payload": {
+        "order_id": "ord_20261019_hz_510088",
+        "dispatch_task_id": "dsp_20261019_hz_2219",
+        "passenger_id": "psg_hz_30118",
+        "rounds_attempted": 3,
+        "offers_sent_count": 9,
+        "reason_code": "ALL_DRIVERS_REJECTED"
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8105-7000-8000-000000000005",
+      "event_type": "OrderCancelled",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T09:02:30.310Z",
+      "trace_id": "trc_20261019_nj_c008",
+      "city_code": "NJ",
+      "aggregate_id": "ord_20261019_nj_780041",
+      "producer": "order-service",
+      "payload": {
+        "order_id": "ord_20261019_nj_780041",
+        "version": 4,
+        "passenger_id": "psg_nj_60412",
+        "driver_id": "drv_nj_31009",
+        "cancelled_by": "PASSENGER",
+        "previous_status": "ACCEPTED",
+        "reason_code": "PLAN_CHANGED",
+        "cancel_fee_cents": 500,
+        "currency": "CNY",
+        "fee_rule_code": "LATE_CANCEL_FIXED"
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8106-7000-8000-000000000006",
+      "event_type": "DriverArrived",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T09:03:01.040Z",
+      "trace_id": "trc_20261019_sh_a003",
+      "city_code": "SH",
+      "aggregate_id": "ord_20261019_sh_900124",
+      "producer": "trip-payment-service",
+      "payload": {
+        "trip_id": "trp_20261019_sh_55102",
+        "order_id": "ord_20261019_sh_900124",
+        "passenger_id": "psg_sh_10294",
+        "driver_id": "drv_sh_88201",
+        "arrived_location": {
+          "lat": 31.23354,
+          "lng": 121.49979
+        },
+        "arrived_at": "2026-10-19T09:03:00.000Z",
+        "free_wait_seconds": 180
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8107-7000-8000-000000000007",
+      "event_type": "PassengerPickedUp",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T09:04:46.110Z",
+      "trace_id": "trc_20261019_sh_a004",
+      "city_code": "SH",
+      "aggregate_id": "ord_20261019_sh_900124",
+      "producer": "trip-payment-service",
+      "payload": {
+        "trip_id": "trp_20261019_sh_55102",
+        "order_id": "ord_20261019_sh_900124",
+        "passenger_id": "psg_sh_10294",
+        "driver_id": "drv_sh_88201",
+        "picked_up_at": "2026-10-19T09:04:45.000Z",
+        "waiting_seconds": 105
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8108-7000-8000-000000000008",
+      "event_type": "TripCompleted",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T09:42:46.250Z",
+      "trace_id": "trc_20261019_sh_a005",
+      "city_code": "SH",
+      "aggregate_id": "ord_20261019_sh_900124",
+      "producer": "trip-payment-service",
+      "payload": {
+        "trip_id": "trp_20261019_sh_55102",
+        "order_id": "ord_20261019_sh_900124",
+        "bill_id": "bill_20261019_sh_33901",
+        "passenger_id": "psg_sh_10294",
+        "driver_id": "drv_sh_88201",
+        "actual_distance_meters": 20450,
+        "actual_duration_seconds": 2280,
+        "total_fare_cents": 7150,
+        "currency": "CNY",
+        "payment_status": "UNPAID"
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8109-7000-8000-000000000009",
+      "event_type": "PaymentSucceeded",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T09:43:12.400Z",
+      "trace_id": "trc_20261019_sh_a006",
+      "city_code": "SH",
+      "aggregate_id": "ord_20261019_sh_900124",
+      "producer": "trip-payment-service",
+      "payload": {
+        "bill_id": "bill_20261019_sh_33901",
+        "order_id": "ord_20261019_sh_900124",
+        "trip_id": "trp_20261019_sh_55102",
+        "passenger_id": "psg_sh_10294",
+        "driver_id": "drv_sh_88201",
+        "bill_type": "TRIP_FARE",
+        "paid_amount_cents": 7150,
+        "currency": "CNY",
+        "payment_channel": "WECHAT_PAY",
+        "gateway_tx_id": "wx_4200002491202610198812",
+        "paid_at": "2026-10-19T09:43:12.000Z"
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8110-7000-8000-000000000010",
+      "event_type": "PaymentFailed",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T09:44:05.770Z",
+      "trace_id": "trc_20261019_hz_b021",
+      "city_code": "HZ",
+      "aggregate_id": "ord_20261019_hz_510099",
+      "producer": "trip-payment-service",
+      "payload": {
+        "bill_id": "bill_20261019_hz_18042",
+        "order_id": "ord_20261019_hz_510099",
+        "passenger_id": "psg_hz_30921",
+        "payment_attempt_id": "att_20261019_003",
+        "retry_count": 3,
+        "max_retries": 3,
+        "failure_code": "INSUFFICIENT_BALANCE",
+        "debt_marked": true
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8111-7000-8000-000000000011",
+      "event_type": "DriverStatusChanged",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T08:00:02.090Z",
+      "trace_id": "trc_20261019_sh_d001",
+      "city_code": "SH",
+      "aggregate_id": "drv_sh_88201",
+      "producer": "user-driver-service",
+      "payload": {
+        "driver_id": "drv_sh_88201",
+        "previous_status": "OFFLINE",
+        "new_status": "ONLINE",
+        "vehicle_type": "EXPRESS",
+        "vehicle_plate": "沪A·D92817"
+      }
+    },
+    {
+      "event_id": "evt_019a4f10-8112-7000-8000-000000000012",
+      "event_type": "DriverLocationUpdated",
+      "event_version": "1.0",
+      "occurred_at": "2026-10-19T09:01:03.120Z",
+      "trace_id": "trc_20261019_sh_loc1",
+      "city_code": "SH",
+      "aggregate_id": "drv_sh_88201",
+      "producer": "location-service",
+      "payload": {
+        "driver_id": "drv_sh_88201",
+        "order_id": "ord_20261019_sh_900124",
+        "passenger_id": "psg_sh_10294",
+        "lat": 31.230416,
+        "lng": 121.473701,
+        "heading": 125.5,
+        "speed_kmh": 34.2,
+        "eta_seconds": 120,
+        "reported_at": "2026-10-19T09:01:03.000Z"
+      }
+    }
+  ]
+}

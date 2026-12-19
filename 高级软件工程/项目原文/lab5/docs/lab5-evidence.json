@@ -1,0 +1,977 @@
+{
+  "orderId": "204d916e-825a-496e-aae1-0d2708da2722",
+  "durationSeconds": [
+    300,
+    105,
+    330
+  ],
+  "started": "2026-12-15T04:24:23.279Z",
+  "queries": {
+    "requests_per_second": "sum(rate(http_server_request_duration_count{job=\"query\"}[1m]))",
+    "mean_seconds": "sum(rate(http_server_request_duration_sum{job=\"query\"}[1m])) / sum(rate(http_server_request_duration_count{job=\"query\"}[1m]))",
+    "p95_seconds": "histogram_quantile(0.95, sum by(le)(rate(http_server_request_duration_bucket{job=\"query\"}[1m])))",
+    "http_429_5xx_ratio": "(sum(rate(http_server_request_duration_count{job=\"query\",http_response_status_code=~\"429|5..\"}[1m])) or vector(0)) / sum(rate(http_server_request_duration_count{job=\"query\"}[1m]))",
+    "business_failure_ratio_1m": "sum(increase(lab5_query_order_detail_results_total{job=\"query\",outcome=~\"degraded|failed\"}[1m])) / (sum(increase(lab5_query_order_detail_results_total{job=\"query\"}[1m])) > 0)",
+    "complete_ratio_1m": "sum(increase(lab5_query_order_detail_results_total{job=\"query\",outcome=~\"complete\"}[1m])) / (sum(increase(lab5_query_order_detail_results_total{job=\"query\"}[1m])) > 0)",
+    "complete_ratio_5m": "sum(increase(lab5_query_order_detail_results_total{job=\"query\",outcome=~\"complete\"}[5m])) / (sum(increase(lab5_query_order_detail_results_total{job=\"query\"}[5m])) > 0)",
+    "max_sampled_slot_utilization_1m": "max(max_over_time(lab5_query_order_detail_utilization{job=\"query\"}[1m]))",
+    "event_loop_utilization": "max(nodejs_eventloop_utilization{job=\"query\"})"
+  },
+  "alertTimeline": [
+    {
+      "at": "2026-12-15T04:24:23.316Z",
+      "phase": "baseline",
+      "state": "firing",
+      "health": "ok"
+    },
+    {
+      "at": "2026-12-15T04:24:53.314Z",
+      "phase": "baseline",
+      "state": "inactive",
+      "health": "ok"
+    },
+    {
+      "at": "2026-12-15T04:29:36.642Z",
+      "phase": "slow",
+      "state": "pending",
+      "health": "ok"
+    },
+    {
+      "at": "2026-12-15T04:30:06.940Z",
+      "phase": "slow",
+      "state": "firing",
+      "health": "ok"
+    },
+    {
+      "at": "2026-12-15T04:32:22.839Z",
+      "phase": "recovery",
+      "state": "inactive",
+      "health": "ok"
+    }
+  ],
+  "phases": {
+    "baseline": {
+      "from": "2026-12-15T04:24:23.280Z",
+      "to": "2026-12-15T04:29:25.148Z",
+      "counts": {
+        "complete": 300,
+        "degraded": 0,
+        "failed": 0
+      },
+      "snapshot": {
+        "at": "2026-12-15T04:29:25.148Z",
+        "requests_per_second": 1.0107174186658532,
+        "mean_seconds": 0.005183419188679248,
+        "p95_seconds": 0.009509259259259259,
+        "http_429_5xx_ratio": 0,
+        "business_failure_ratio_1m": 0,
+        "complete_ratio_1m": 1,
+        "complete_ratio_5m": 1,
+        "max_sampled_slot_utilization_1m": 0,
+        "event_loop_utilization": 0.006952679789041889
+      },
+      "examples": {
+        "complete": {
+          "at": "2026-12-15T04:29:25.137Z",
+          "ms": 10,
+          "status": 200,
+          "trace_id": "f690ded92b96c9ea7279a55eedd39f68",
+          "journey_status": "COMPLETED",
+          "has_profile": true,
+          "outcome": "complete",
+          "spans": [
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET /api/orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "sl4A8ShT2M0=",
+              "start_ns": "1797308965139000000",
+              "ms": 8.288724,
+              "status": {},
+              "attributes": {
+                "http.route": "/api/orders/{id}",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "dZpz1M/oFq8=",
+              "parent": "sl4A8ShT2M0=",
+              "start_ns": "1797308965141000000",
+              "ms": 5.516467,
+              "status": {},
+              "attributes": {
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET /orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "+BsbVYyCnmI=",
+              "parent": "dZpz1M/oFq8=",
+              "start_ns": "1797308965141000000",
+              "ms": 4.834044,
+              "status": {},
+              "attributes": {
+                "http.route": "/orders/{id}",
+                "order.id": "204d916e-825a-496e-aae1-0d2708da2722",
+                "query.outcome": "complete",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "cW9EC75BwIc=",
+              "parent": "+BsbVYyCnmI=",
+              "start_ns": "1797308965143000000",
+              "ms": 1.862096,
+              "status": {},
+              "attributes": {
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "dispatch",
+              "instance": "c7c77d52-292c-46eb-ba0c-0fae25db0ceb",
+              "name": "GET /profiles/{driver}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "XNRbwDuFwow=",
+              "parent": "cW9EC75BwIc=",
+              "start_ns": "1797308965144000000",
+              "ms": 0.99705,
+              "status": {},
+              "attributes": {
+                "http.route": "/profiles/{driver}",
+                "http.response.status_code": "200"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "ns": "1797308965144000000",
+              "time": "2026-12-15T04:29:25.144Z",
+              "service": "dispatch",
+              "level": "info",
+              "instance": "dispatch:1",
+              "event": "response",
+              "trace_id": "f690ded92b96c9ea7279a55eedd39f68",
+              "span_id": "5cd45bc03b85c28c",
+              "status": 200
+            },
+            {
+              "ns": "1797308965145000000",
+              "time": "2026-12-15T04:29:25.145Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "rpc",
+              "trace_id": "f690ded92b96c9ea7279a55eedd39f68",
+              "span_id": "f81b1b558c829e62",
+              "status": 200
+            },
+            {
+              "ns": "1797308965146000000",
+              "time": "2026-12-15T04:29:25.146Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "response",
+              "trace_id": "f690ded92b96c9ea7279a55eedd39f68",
+              "span_id": "f81b1b558c829e62",
+              "status": 200
+            },
+            {
+              "ns": "1797308965146000000",
+              "time": "2026-12-15T04:29:25.146Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "order_detail.result",
+              "trace_id": "f690ded92b96c9ea7279a55eedd39f68",
+              "span_id": "f81b1b558c829e62",
+              "outcome": "complete",
+              "status": 200
+            },
+            {
+              "ns": "1797308965146000000",
+              "time": "2026-12-15T04:29:25.146Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "rpc",
+              "trace_id": "f690ded92b96c9ea7279a55eedd39f68",
+              "span_id": "b25e00f12853d8cd",
+              "status": 200
+            },
+            {
+              "ns": "1797308965147000000",
+              "time": "2026-12-15T04:29:25.147Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "response",
+              "trace_id": "f690ded92b96c9ea7279a55eedd39f68",
+              "span_id": "b25e00f12853d8cd",
+              "status": 200
+            }
+          ]
+        }
+      }
+    },
+    "slow": {
+      "from": "2026-12-15T04:29:26.612Z",
+      "to": "2026-12-15T04:31:11.152Z",
+      "counts": {
+        "complete": 0,
+        "degraded": 105,
+        "failed": 0
+      },
+      "snapshot": {
+        "at": "2026-12-15T04:31:11.152Z",
+        "requests_per_second": 0.9598667053028108,
+        "mean_seconds": 0.09847640377358488,
+        "p95_seconds": 0.4266176470588235,
+        "http_429_5xx_ratio": 0,
+        "business_failure_ratio_1m": 1,
+        "complete_ratio_1m": 0,
+        "complete_ratio_5m": 0.6517488892483798,
+        "max_sampled_slot_utilization_1m": 0,
+        "event_loop_utilization": 0.007173436242205774
+      },
+      "examples": {
+        "retry": {
+          "at": "2026-12-15T04:29:26.613Z",
+          "ms": 667,
+          "status": 200,
+          "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+          "journey_status": "COMPLETED",
+          "has_profile": false,
+          "warning": "司机和车辆资料暂不可用，正在重试",
+          "outcome": "degraded",
+          "spans": [
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET /api/orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "w+0W88CXp5k=",
+              "start_ns": "1797308966614000000",
+              "ms": 665.32688,
+              "status": {},
+              "attributes": {
+                "http.route": "/api/orders/{id}",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "jSN8LgS3I6Y=",
+              "parent": "w+0W88CXp5k=",
+              "start_ns": "1797308966616000000",
+              "ms": 662.204973,
+              "status": {},
+              "attributes": {
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET /orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "fEMJZvhJ+HQ=",
+              "parent": "jSN8LgS3I6Y=",
+              "start_ns": "1797308966617000000",
+              "ms": 661.467767,
+              "status": {},
+              "attributes": {
+                "http.route": "/orders/{id}",
+                "order.id": "204d916e-825a-496e-aae1-0d2708da2722",
+                "query.degradation_reason": "timeout",
+                "query.outcome": "degraded",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "2/x8vxznTH4=",
+              "parent": "fEMJZvhJ+HQ=",
+              "start_ns": "1797308966618000000",
+              "ms": 301.257243,
+              "status": {
+                "message": "The operation was aborted due to timeout",
+                "code": "STATUS_CODE_ERROR"
+              },
+              "attributes": {
+                "error.type": "23"
+              },
+              "errors": [
+                "23"
+              ]
+            },
+            {
+              "service": "dispatch",
+              "instance": "c7c77d52-292c-46eb-ba0c-0fae25db0ceb",
+              "name": "GET /profiles/{driver}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "4wHHCHqzF0Q=",
+              "parent": "2/x8vxznTH4=",
+              "start_ns": "1797308966619000000",
+              "ms": 304.129619,
+              "status": {},
+              "attributes": {
+                "http.route": "/profiles/{driver}",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "uZZ+/ZrO3n8=",
+              "parent": "fEMJZvhJ+HQ=",
+              "start_ns": "1797308966975000000",
+              "ms": 300.753175,
+              "status": {
+                "message": "The operation was aborted due to timeout",
+                "code": "STATUS_CODE_ERROR"
+              },
+              "attributes": {
+                "error.type": "23"
+              },
+              "errors": [
+                "23"
+              ]
+            },
+            {
+              "service": "dispatch",
+              "instance": "c7c77d52-292c-46eb-ba0c-0fae25db0ceb",
+              "name": "GET /profiles/{driver}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "YaXP8H8wSMg=",
+              "parent": "uZZ+/ZrO3n8=",
+              "start_ns": "1797308966978000000",
+              "ms": 299.340725,
+              "status": {},
+              "attributes": {
+                "http.route": "/profiles/{driver}",
+                "http.response.status_code": "200"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "ns": "1797308966620000000",
+              "time": "2026-12-15T04:29:26.620Z",
+              "service": "dispatch",
+              "level": "warn",
+              "instance": "dispatch:1",
+              "event": "profile.delay_injected",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "e301c7087ab31744",
+              "delay_ms": 450
+            },
+            {
+              "ns": "1797308966923000000",
+              "time": "2026-12-15T04:29:26.923Z",
+              "service": "query",
+              "level": "warn",
+              "instance": "8d9697af3445:1",
+              "event": "retry",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "7c430966f849f874",
+              "reason": "timeout",
+              "status": 503
+            },
+            {
+              "ns": "1797308966923000000",
+              "time": "2026-12-15T04:29:26.923Z",
+              "service": "query",
+              "level": "warn",
+              "instance": "8d9697af3445:1",
+              "event": "rpc.failed",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "7c430966f849f874",
+              "reason": "timeout",
+              "status": 503
+            },
+            {
+              "ns": "1797308966978000000",
+              "time": "2026-12-15T04:29:26.978Z",
+              "service": "dispatch",
+              "level": "warn",
+              "instance": "dispatch:1",
+              "event": "profile.delay_injected",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "61a5cff07f3048c8",
+              "delay_ms": 450
+            },
+            {
+              "ns": "1797308967071000000",
+              "time": "2026-12-15T04:29:27.071Z",
+              "service": "dispatch",
+              "level": "info",
+              "instance": "dispatch:1",
+              "event": "response",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "e301c7087ab31744",
+              "status": 200
+            },
+            {
+              "ns": "1797308967277000000",
+              "time": "2026-12-15T04:29:27.277Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "response",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "7c430966f849f874",
+              "status": 200
+            },
+            {
+              "ns": "1797308967277000000",
+              "time": "2026-12-15T04:29:27.277Z",
+              "service": "query",
+              "level": "warn",
+              "instance": "8d9697af3445:1",
+              "event": "order_detail.degraded",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "7c430966f849f874",
+              "reason": "timeout"
+            },
+            {
+              "ns": "1797308967277000000",
+              "time": "2026-12-15T04:29:27.277Z",
+              "service": "query",
+              "level": "warn",
+              "instance": "8d9697af3445:1",
+              "event": "rpc.failed",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "7c430966f849f874",
+              "reason": "timeout",
+              "status": 503
+            },
+            {
+              "ns": "1797308967278000000",
+              "time": "2026-12-15T04:29:27.278Z",
+              "service": "query",
+              "level": "warn",
+              "instance": "8d9697af3445:1",
+              "event": "order_detail.result",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "7c430966f849f874",
+              "outcome": "degraded",
+              "status": 200
+            },
+            {
+              "ns": "1797308967279000000",
+              "time": "2026-12-15T04:29:27.279Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "response",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "c3ed16f3c097a799",
+              "status": 200
+            },
+            {
+              "ns": "1797308967279000000",
+              "time": "2026-12-15T04:29:27.279Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "rpc",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "c3ed16f3c097a799",
+              "status": 200
+            },
+            {
+              "ns": "1797308967428000000",
+              "time": "2026-12-15T04:29:27.428Z",
+              "service": "dispatch",
+              "level": "info",
+              "instance": "dispatch:1",
+              "event": "response",
+              "trace_id": "5f66b2b8ca48dcabc0b216ab5ab4eaa0",
+              "span_id": "61a5cff07f3048c8",
+              "status": 200
+            }
+          ]
+        },
+        "circuit_open": {
+          "at": "2026-12-15T04:29:29.612Z",
+          "ms": 7,
+          "status": 200,
+          "trace_id": "85fb73fd4b1961cbb0f9befce807bc27",
+          "journey_status": "COMPLETED",
+          "has_profile": false,
+          "warning": "司机和车辆资料暂不可用，正在重试",
+          "outcome": "degraded",
+          "spans": [
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET /api/orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "UAA5/isu3Tc=",
+              "start_ns": "1797308969614000000",
+              "ms": 5.114215,
+              "status": {},
+              "attributes": {
+                "http.route": "/api/orders/{id}",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "uu9rxFxZ5h0=",
+              "parent": "UAA5/isu3Tc=",
+              "start_ns": "1797308969616000000",
+              "ms": 2.281174,
+              "status": {},
+              "attributes": {
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET /orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "tz7I8Ul52LA=",
+              "parent": "uu9rxFxZ5h0=",
+              "start_ns": "1797308969616000000",
+              "ms": 1.48762,
+              "status": {},
+              "attributes": {
+                "http.route": "/orders/{id}",
+                "order.id": "204d916e-825a-496e-aae1-0d2708da2722",
+                "query.degradation_reason": "circuit_open",
+                "query.outcome": "degraded",
+                "http.response.status_code": "200"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "ns": "1797308969617000000",
+              "time": "2026-12-15T04:29:29.617Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "response",
+              "trace_id": "85fb73fd4b1961cbb0f9befce807bc27",
+              "span_id": "b73ec8f14979d8b0",
+              "status": 200
+            },
+            {
+              "ns": "1797308969617000000",
+              "time": "2026-12-15T04:29:29.617Z",
+              "service": "query",
+              "level": "warn",
+              "instance": "8d9697af3445:1",
+              "event": "order_detail.degraded",
+              "trace_id": "85fb73fd4b1961cbb0f9befce807bc27",
+              "span_id": "b73ec8f14979d8b0",
+              "reason": "circuit_open"
+            },
+            {
+              "ns": "1797308969618000000",
+              "time": "2026-12-15T04:29:29.618Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "rpc",
+              "trace_id": "85fb73fd4b1961cbb0f9befce807bc27",
+              "span_id": "500039fe2b2edd37",
+              "status": 200
+            },
+            {
+              "ns": "1797308969618000000",
+              "time": "2026-12-15T04:29:29.618Z",
+              "service": "query",
+              "level": "warn",
+              "instance": "8d9697af3445:1",
+              "event": "order_detail.result",
+              "trace_id": "85fb73fd4b1961cbb0f9befce807bc27",
+              "span_id": "b73ec8f14979d8b0",
+              "outcome": "degraded",
+              "status": 200
+            },
+            {
+              "ns": "1797308969619000000",
+              "time": "2026-12-15T04:29:29.619Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "response",
+              "trace_id": "85fb73fd4b1961cbb0f9befce807bc27",
+              "span_id": "500039fe2b2edd37",
+              "status": 200
+            }
+          ]
+        }
+      }
+    },
+    "recovery": {
+      "from": "2026-12-15T04:31:12.812Z",
+      "to": "2026-12-15T04:36:41.823Z",
+      "counts": {
+        "complete": 329,
+        "degraded": 1,
+        "failed": 0
+      },
+      "snapshot": {
+        "at": "2026-12-15T04:36:41.823Z",
+        "requests_per_second": 0.9999636376859024,
+        "mean_seconds": 0.00460979441818184,
+        "p95_seconds": 0.00847222222222222,
+        "http_429_5xx_ratio": 0,
+        "business_failure_ratio_1m": 0,
+        "complete_ratio_1m": 1,
+        "complete_ratio_5m": 1,
+        "max_sampled_slot_utilization_1m": 0,
+        "event_loop_utilization": 0.007180044795477434
+      },
+      "examples": {
+        "complete": {
+          "at": "2026-12-15T04:36:41.813Z",
+          "ms": 9,
+          "status": 200,
+          "trace_id": "b671b288908df2a6e114678ff730e50d",
+          "journey_status": "COMPLETED",
+          "has_profile": true,
+          "outcome": "complete",
+          "spans": [
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET /api/orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "h8T9xXWpJk8=",
+              "start_ns": "1797309401814000000",
+              "ms": 7.567114,
+              "status": {},
+              "attributes": {
+                "http.route": "/api/orders/{id}",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "JM+CZfCM2kY=",
+              "parent": "h8T9xXWpJk8=",
+              "start_ns": "1797309401816000000",
+              "ms": 4.920831,
+              "status": {},
+              "attributes": {
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET /orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "7KSXeW11rPI=",
+              "parent": "JM+CZfCM2kY=",
+              "start_ns": "1797309401817000000",
+              "ms": 4.26953,
+              "status": {},
+              "attributes": {
+                "http.route": "/orders/{id}",
+                "order.id": "204d916e-825a-496e-aae1-0d2708da2722",
+                "query.outcome": "complete",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "6KgC0ttfML0=",
+              "parent": "7KSXeW11rPI=",
+              "start_ns": "1797309401818000000",
+              "ms": 1.681753,
+              "status": {},
+              "attributes": {
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "dispatch",
+              "instance": "c7c77d52-292c-46eb-ba0c-0fae25db0ceb",
+              "name": "GET /profiles/{driver}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "CoZ/tHMQvsA=",
+              "parent": "6KgC0ttfML0=",
+              "start_ns": "1797309401819000000",
+              "ms": 0.800922,
+              "status": {},
+              "attributes": {
+                "http.route": "/profiles/{driver}",
+                "http.response.status_code": "200"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "ns": "1797309401819000000",
+              "time": "2026-12-15T04:36:41.819Z",
+              "service": "dispatch",
+              "level": "info",
+              "instance": "dispatch:1",
+              "event": "response",
+              "trace_id": "b671b288908df2a6e114678ff730e50d",
+              "span_id": "0a867fb47310bec0",
+              "status": 200
+            },
+            {
+              "ns": "1797309401820000000",
+              "time": "2026-12-15T04:36:41.820Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "response",
+              "trace_id": "b671b288908df2a6e114678ff730e50d",
+              "span_id": "eca497796d75acf2",
+              "status": 200
+            },
+            {
+              "ns": "1797309401820000000",
+              "time": "2026-12-15T04:36:41.820Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "rpc",
+              "trace_id": "b671b288908df2a6e114678ff730e50d",
+              "span_id": "eca497796d75acf2",
+              "status": 200
+            },
+            {
+              "ns": "1797309401821000000",
+              "time": "2026-12-15T04:36:41.821Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "response",
+              "trace_id": "b671b288908df2a6e114678ff730e50d",
+              "span_id": "87c4fdc575a9264f",
+              "status": 200
+            },
+            {
+              "ns": "1797309401821000000",
+              "time": "2026-12-15T04:36:41.821Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "order_detail.result",
+              "trace_id": "b671b288908df2a6e114678ff730e50d",
+              "span_id": "eca497796d75acf2",
+              "outcome": "complete",
+              "status": 200
+            },
+            {
+              "ns": "1797309401821000000",
+              "time": "2026-12-15T04:36:41.821Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "rpc",
+              "trace_id": "b671b288908df2a6e114678ff730e50d",
+              "span_id": "87c4fdc575a9264f",
+              "status": 200
+            }
+          ]
+        },
+        "first_complete": {
+          "at": "2026-12-15T04:31:13.811Z",
+          "ms": 13,
+          "status": 200,
+          "trace_id": "c6057e977e9c7023854c0c7bcbb1be60",
+          "journey_status": "COMPLETED",
+          "has_profile": true,
+          "outcome": "complete",
+          "spans": [
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET /api/orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "JKAoL6k3fZc=",
+              "start_ns": "1797309073813000000",
+              "ms": 9.782611,
+              "status": {},
+              "attributes": {
+                "http.route": "/api/orders/{id}",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "web",
+              "instance": "4be329d3-048d-41e7-9f8a-34dd01d47a97",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "XGvWJZdiSgE=",
+              "parent": "JKAoL6k3fZc=",
+              "start_ns": "1797309073814000000",
+              "ms": 7.09397,
+              "status": {},
+              "attributes": {
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET /orders/{id}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "1EAAZ7SPbuA=",
+              "parent": "XGvWJZdiSgE=",
+              "start_ns": "1797309073815000000",
+              "ms": 6.402831,
+              "status": {},
+              "attributes": {
+                "http.route": "/orders/{id}",
+                "order.id": "204d916e-825a-496e-aae1-0d2708da2722",
+                "query.outcome": "complete",
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "query",
+              "instance": "8308d845-03ac-45ef-915a-74be0e2403ee",
+              "name": "GET",
+              "kind": "SPAN_KIND_CLIENT",
+              "id": "RR1aS60xfLk=",
+              "parent": "1EAAZ7SPbuA=",
+              "start_ns": "1797309073817000000",
+              "ms": 2.49368,
+              "status": {},
+              "attributes": {
+                "http.response.status_code": "200"
+              }
+            },
+            {
+              "service": "dispatch",
+              "instance": "c7c77d52-292c-46eb-ba0c-0fae25db0ceb",
+              "name": "GET /profiles/{driver}",
+              "kind": "SPAN_KIND_SERVER",
+              "id": "eqte/gfes+c=",
+              "parent": "RR1aS60xfLk=",
+              "start_ns": "1797309073818000000",
+              "ms": 0.981993,
+              "status": {},
+              "attributes": {
+                "http.route": "/profiles/{driver}",
+                "http.response.status_code": "200"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "ns": "1797309073818000000",
+              "time": "2026-12-15T04:31:13.818Z",
+              "service": "dispatch",
+              "level": "info",
+              "instance": "dispatch:1",
+              "event": "response",
+              "trace_id": "c6057e977e9c7023854c0c7bcbb1be60",
+              "span_id": "7aab5efe07deb3e7",
+              "status": 200
+            },
+            {
+              "ns": "1797309073820000000",
+              "time": "2026-12-15T04:31:13.820Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "rpc",
+              "trace_id": "c6057e977e9c7023854c0c7bcbb1be60",
+              "span_id": "d4400067b48f6ee0",
+              "status": 200
+            },
+            {
+              "ns": "1797309073821000000",
+              "time": "2026-12-15T04:31:13.821Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "response",
+              "trace_id": "c6057e977e9c7023854c0c7bcbb1be60",
+              "span_id": "d4400067b48f6ee0",
+              "status": 200
+            },
+            {
+              "ns": "1797309073821000000",
+              "time": "2026-12-15T04:31:13.821Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "closed",
+              "trace_id": "c6057e977e9c7023854c0c7bcbb1be60",
+              "span_id": "d4400067b48f6ee0"
+            },
+            {
+              "ns": "1797309073821000000",
+              "time": "2026-12-15T04:31:13.821Z",
+              "service": "query",
+              "level": "info",
+              "instance": "8d9697af3445:1",
+              "event": "order_detail.result",
+              "trace_id": "c6057e977e9c7023854c0c7bcbb1be60",
+              "span_id": "d4400067b48f6ee0",
+              "outcome": "complete",
+              "status": 200
+            },
+            {
+              "ns": "1797309073822000000",
+              "time": "2026-12-15T04:31:13.822Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "response",
+              "trace_id": "c6057e977e9c7023854c0c7bcbb1be60",
+              "span_id": "24a0282fa9377d97",
+              "status": 200
+            },
+            {
+              "ns": "1797309073822000000",
+              "time": "2026-12-15T04:31:13.822Z",
+              "service": "web",
+              "level": "info",
+              "instance": "web:1",
+              "event": "rpc",
+              "trace_id": "c6057e977e9c7023854c0c7bcbb1be60",
+              "span_id": "24a0282fa9377d97",
+              "status": 200
+            }
+          ]
+        }
+      }
+    }
+  }
+}

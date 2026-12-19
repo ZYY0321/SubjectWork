@@ -1,0 +1,1251 @@
+openapi: 3.0.3
+info:
+  title: 沪程出行 (HuCheng Ride) 核心对外 HTTP/REST API 契约
+  version: 1.0.0
+  description: |
+    沪程出行微服务架构 Lab2 核心对外接口规范（覆盖上海 SH、杭州 HZ、南京 NJ 三城运营）。
+    所有客户端请求统一经由 `api-gateway` 接入，遵循统一版本前缀 `/api/v1`、Bearer JWT 鉴权、
+    以及面向写操作的 `Idempotency-Key` 幂等约定。
+  contact:
+    name: 2026秋季高级软件工程 · 第10小组
+
+servers:
+  - url: https://api.huchengride.com/api/v1
+    description: 沪程出行生产网关入口 (经由 api-gateway 路由至各微服务)
+
+tags:
+  - name: Pricing
+    description: 报价与计费服务 (pricing-service)
+  - name: Order
+    description: 叫车订单写服务 (order-service)
+  - name: OrderQuery
+    description: 订单状态与行程读模型服务 (order-query-service，CQRS 读侧，支撑 10,000 RPS)
+  - name: Dispatch
+    description: 派单匹配服务 (dispatch-service)
+  - name: TripPayment
+    description: 行程履约与支付账单服务 (trip-payment-service)
+  - name: UserDriver
+    description: 身份与运力资料服务 (user-driver-service)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /quotes:
+    post:
+      tags: [Pricing]
+      summary: 获取出行预估报价
+      description: |
+        乘客选择起终点与车型后请求报价。`pricing-service` 同步调用外部地图导航服务获取预估里程与时长，
+        结合城市实时供需动态调价系数生成带 5 分钟有效期 (`expires_at`) 的报价快照 (`quote_id`)。
+        提供方：`pricing-service`；调用方：乘客端 App/小程序。
+      operationId: createQuote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateQuoteRequest'
+            example:
+              city_code: SH
+              vehicle_type: EXPRESS
+              pickup:
+                lat: 31.233520
+                lng: 121.499810
+                address: 上海市浦东新区陆家嘴环路1000号
+              dropoff:
+                lat: 31.197875
+                lng: 121.336319
+                address: 上海虹桥国际机场T2航站楼
+      responses:
+        '200':
+          description: 成功返回预估报价快照
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteResponse'
+              example:
+                quote_id: qt_20261019_sh_70112
+                city_code: SH
+                vehicle_type: EXPRESS
+                estimated_distance_meters: 19800
+                estimated_duration_seconds: 2100
+                surge_multiplier: 1.2
+                estimated_fare_cents: 6800
+                currency: CNY
+                pricing_rule_version: sh-v2026.10
+                expires_at: '2026-10-19T09:04:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /orders:
+    post:
+      tags: [Order]
+      summary: 发起叫车订单
+      description: |
+        乘客携带有效 `quote_id` 提交叫车请求（峰值 1,000 RPS）。
+        `order-service` 依次执行幂等校验、同步 gRPC 校验乘客资格（无封禁/无未结清挂账）与锁定报价，
+        落库创建订单（状态 `DISPATCHING`）后异步发布 `OrderCreated` 事件触发派单。
+        提供方：`order-service`；调用方：乘客端 App/小程序。
+      operationId: createOrder
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            example:
+              quote_id: qt_20261019_sh_70112
+              city_code: SH
+              vehicle_type: EXPRESS
+              pickup:
+                lat: 31.233520
+                lng: 121.499810
+                address: 上海市浦东新区陆家嘴环路1000号
+              dropoff:
+                lat: 31.197875
+                lng: 121.336319
+                address: 上海虹桥国际机场T2航站楼
+              passenger_note: 请停在环路东门辅道
+      responses:
+        '201':
+          description: 订单创建成功并进入派单中
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCreateResponse'
+              example:
+                order_id: ord_20261019_sh_900124
+                order_status: DISPATCHING
+                version: 2
+                quote_id: qt_20261019_sh_70112
+                estimated_fare_cents: 6800
+                created_at: '2026-10-19T08:59:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /orders/{orderId}:
+    get:
+      tags: [OrderQuery]
+      summary: 查询订单状态与行程进度（CQRS 高并发读接口）
+      description: |
+        面向乘客端状态轮询/断线恢复与运营人员记录检索，支撑峰值 10,000 RPS。
+        由 `order-query-service` 基于 Redis 热缓存 + 宽表投影提供低延迟只读视图，
+        支持 `If-None-Match` / `ETag` 条件缓存降低带宽消耗。
+        提供方：`order-query-service`；调用方：乘客端、司机端、运营管理后台。
+      operationId: getOrderStatus
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - name: If-None-Match
+          in: header
+          required: false
+          schema:
+            type: string
+          description: 上次查询返回的 ETag（对应订单版本号）
+      responses:
+        '200':
+          description: 返回订单与行程只读聚合视图
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 当前视图版本号标识（如 `"v3"`）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderTripViewResponse'
+              example:
+                order_id: ord_20261019_sh_900124
+                city_code: SH
+                order_status: ACCEPTED
+                version: 3
+                trip_id: trp_20261019_sh_55102
+                pickup:
+                  lat: 31.233520
+                  lng: 121.499810
+                  address: 上海市浦东新区陆家嘴环路1000号
+                dropoff:
+                  lat: 31.197875
+                  lng: 121.336319
+                  address: 上海虹桥国际机场T2航站楼
+                driver_summary:
+                  driver_id: drv_sh_88201
+                  name: 陈师傅
+                  vehicle_plate: 沪A·D92817
+                  vehicle_model: 比亚迪汉EV·白色
+                  rating: 4.95
+                driver_location:
+                  lat: 31.230416
+                  lng: 121.473701
+                  eta_seconds: 240
+                fare_summary:
+                  estimated_fare_cents: 6800
+                  final_fare_cents: null
+                  bill_id: null
+                  payment_status: null
+                updated_at: '2026-10-19T08:59:07Z'
+        '304':
+          description: 订单视图未变更（命中 ETag）
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /dispatch/offers/{offerId}/accept:
+    post:
+      tags: [Dispatch]
+      summary: 司机确认接单
+      description: |
+        司机在 15 秒邀约有效期内确认接单。`dispatch-service` 校验邀约未过期后，
+        同步调用 `order-service` 的 gRPC `ConfirmOrderAccepted` 执行乐观锁仲裁，
+        防止“乘客刚取消而司机同时接单”的并发冲突。
+        提供方：`dispatch-service`；调用方：司机端 App。
+      operationId: acceptDispatchOffer
+      parameters:
+        - $ref: '#/components/parameters/OfferId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [driver_id, current_location]
+              properties:
+                driver_id:
+                  type: string
+                current_location:
+                  $ref: '#/components/schemas/GeoPoint'
+            example:
+              driver_id: drv_sh_88201
+              current_location:
+                lat: 31.231002
+                lng: 121.490115
+                address: 上海市浦东新区世纪大道
+      responses:
+        '200':
+          description: 接单确认成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcceptOfferResponse'
+              example:
+                offer_id: off_20261019_00881
+                order_id: ord_20261019_sh_900124
+                offer_status: ACCEPTED
+                order_status: ACCEPTED
+                version: 3
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /dispatch/offers/{offerId}/reject:
+    post:
+      tags: [Dispatch]
+      summary: 司机拒绝派单邀约
+      description: |
+        司机主动拒绝当前邀约。`dispatch-service` 释放该司机锁定状态，并将该司机加入本单排除列表，
+        立即触发下一位候选司机邀约或扩圈重派。
+        提供方：`dispatch-service`；调用方：司机端 App。
+      operationId: rejectDispatchOffer
+      parameters:
+        - $ref: '#/components/parameters/OfferId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [driver_id, reason_code]
+              properties:
+                driver_id:
+                  type: string
+                reason_code:
+                  type: string
+                  enum: [TOO_FAR, TRAFFIC_JAM, GOING_OFFLINE, OTHER]
+            example:
+              driver_id: drv_sh_88205
+              reason_code: TOO_FAR
+      responses:
+        '200':
+          description: 拒绝已记录，系统将改派其他司机
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  offer_id:
+                    type: string
+                  offer_status:
+                    type: string
+                    example: REJECTED
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /orders/{orderId}/cancel:
+    post:
+      tags: [Order]
+      summary: 乘客或司机申请取消订单
+      description: |
+        乘客或司机发起取消订单。`order-service` 以数据库乐观锁作为取消与接单并发冲突的唯一权威仲裁点：
+        若订单处于 `DISPATCHING` 则免费取消并同步调用 `DispatchService.AbortDispatchTask`；
+        若处于 `ACCEPTED`/`ARRIVED` 则同步调用 `PricingService.CalculateCancelFee` 核算违约取消费，
+        落库置为 `CANCELLED` 并发布 `OrderCancelled` 事件。已进入 `IN_TRIP`（行程中）的订单不允许取消。
+        提供方：`order-service`；调用方：乘客端 App、司机端 App。
+      operationId: cancelOrder
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelOrderRequest'
+            example:
+              cancelled_by: PASSENGER
+              reason_code: PLAN_CHANGED
+              accept_cancel_fee: true
+      responses:
+        '200':
+          description: 订单取消成功（含取消费核算结果）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelOrderResponse'
+              example:
+                order_id: ord_20261019_sh_900124
+                order_status: CANCELLED
+                version: 4
+                cancel_fee_cents: 500
+                currency: CNY
+                fee_rule_code: LATE_CANCEL_FIXED
+                cancelled_at: '2026-10-19T09:02:30Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /orders/{orderId}/rebook:
+    post:
+      tags: [Order]
+      summary: 取消或无人接单后一键重新叫车
+      description: |
+        基于已终态订单（`CANCELLED` 或 `NO_DRIVER`）的起终点信息，以最新报价创建全新订单（生成新 `order_id`，
+        记录 `parent_order_id` 关联链路），避免复用原订单号引发状态机污染。
+        提供方：`order-service`；调用方：乘客端 App/小程序。
+      operationId: rebookOrder
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [new_quote_id]
+              properties:
+                new_quote_id:
+                  type: string
+                  description: 重新获取的最新有效报价 ID
+                vehicle_type:
+                  type: string
+                  enum: [EXPRESS, COMFORT, PREMIER]
+            example:
+              new_quote_id: qt_20261019_sh_70299
+              vehicle_type: COMFORT
+      responses:
+        '201':
+          description: 重新叫车成功，返回全新订单 ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCreateResponse'
+              example:
+                order_id: ord_20261019_sh_900512
+                parent_order_id: ord_20261019_sh_900124
+                order_status: DISPATCHING
+                version: 2
+                quote_id: qt_20261019_sh_70299
+                estimated_fare_cents: 8200
+                created_at: '2026-10-19T09:03:10Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /trips/{tripId}/arrive:
+    post:
+      tags: [TripPayment]
+      summary: 司机上报已到达上车点
+      description: |
+        司机驶抵乘客上车点电子围栏（半径 200 米内）后点击到达，记录 `arrived_at` 并启动免等计时（3 分钟），
+        发布 `DriverArrived` 事件通知乘客及同步订单状态。
+        提供方：`trip-payment-service`；调用方：司机端 App。
+      operationId: reportDriverArrived
+      parameters:
+        - $ref: '#/components/parameters/TripId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripLocationActionRequest'
+            example:
+              driver_id: drv_sh_88201
+              location:
+                lat: 31.233540
+                lng: 121.499790
+                address: 上海市浦东新区陆家嘴环路1000号
+              reported_at: '2026-10-19T09:03:00Z'
+      responses:
+        '200':
+          description: 到达状态已确认
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripActionResponse'
+              example:
+                trip_id: trp_20261019_sh_55102
+                order_id: ord_20261019_sh_900124
+                trip_status: ARRIVED
+                updated_at: '2026-10-19T09:03:01Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /trips/{tripId}/pickup:
+    post:
+      tags: [TripPayment]
+      summary: 司机确认乘客已上车并开始行程
+      description: |
+        乘客核对尾号上车后，司机点击开始行程。`trip-payment-service` 置行程为 `IN_TRIP`，记录 `picked_up_at`
+        与超免等等待秒数，发布 `PassengerPickedUp` 事件。
+        提供方：`trip-payment-service`；调用方：司机端 App。
+      operationId: confirmPassengerPickup
+      parameters:
+        - $ref: '#/components/parameters/TripId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripLocationActionRequest'
+            example:
+              driver_id: drv_sh_88201
+              location:
+                lat: 31.233540
+                lng: 121.499790
+                address: 上海市浦东新区陆家嘴环路1000号
+              reported_at: '2026-10-19T09:04:45Z'
+      responses:
+        '200':
+          description: 行程已开始
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripActionResponse'
+              example:
+                trip_id: trp_20261019_sh_55102
+                order_id: ord_20261019_sh_900124
+                trip_status: IN_TRIP
+                updated_at: '2026-10-19T09:04:46Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /trips/{tripId}/complete:
+    post:
+      tags: [TripPayment]
+      summary: 司机确认结束行程并生成最终账单
+      description: |
+        到达目的地后，司机确认完单。`trip-payment-service` 汇总实际轨迹里程与耗时，
+        同步 gRPC 调用 `PricingService.CalculateTripFare` 计算最终应付费用，
+        生成 `PaymentBill`（状态 `UNPAID`）并发布 `TripCompleted` 事件释放司机运力与通知乘客支付。
+        提供方：`trip-payment-service`；调用方：司机端 App。
+      operationId: completeTrip
+      parameters:
+        - $ref: '#/components/parameters/TripId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteTripRequest'
+            example:
+              driver_id: drv_sh_88201
+              dropoff_location:
+                lat: 31.197890
+                lng: 121.336305
+                address: 上海虹桥国际机场T2航站楼出发层
+              actual_distance_meters: 20450
+              actual_duration_seconds: 2280
+              completed_at: '2026-10-19T09:42:45Z'
+      responses:
+        '200':
+          description: 行程结束并已出账
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompleteTripResponse'
+              example:
+                trip_id: trp_20261019_sh_55102
+                order_id: ord_20261019_sh_900124
+                trip_status: COMPLETED
+                bill_id: bill_20261019_sh_33901
+                total_fare_cents: 7150
+                currency: CNY
+                payment_status: UNPAID
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /payments/{billId}/pay:
+    post:
+      tags: [TripPayment]
+      summary: 乘客发起账单支付或失败重试支付
+      description: |
+        乘客选择支付渠道（微信/支付宝）发起付款或对失败/挂账账单进行重试支付。
+        `trip-payment-service` 基于 `Idempotency-Key` 与渠道流水号防重复扣款，
+        同步调用第三方支付网关发起支付单并返回支付拉起参数或代扣结果。
+        提供方：`trip-payment-service`；调用方：乘客端 App/小程序。
+      operationId: payBill
+      parameters:
+        - $ref: '#/components/parameters/BillId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_channel]
+              properties:
+                payment_channel:
+                  type: string
+                  enum: [WECHAT_PAY, ALIPAY, AUTO_DEBIT]
+            example:
+              payment_channel: WECHAT_PAY
+      responses:
+        '200':
+          description: 支付指令已受理或同步扣款成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayBillResponse'
+              example:
+                bill_id: bill_20261019_sh_33901
+                payment_attempt_id: att_20261019_001
+                payment_status: PAYING
+                gateway_prepay_token: wx_prepay_99201831ab
+                retry_count: 1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /payments/{billId}:
+    get:
+      tags: [TripPayment]
+      summary: 查询账单明细与支付结果
+      description: |
+        乘客或运营人员查询账单费用构成（起步费、里程费、时长费、等待费、取消费）及最新支付状态。
+        提供方：`trip-payment-service`；调用方：乘客端、运营管理后台。
+      operationId: getPaymentBill
+      parameters:
+        - $ref: '#/components/parameters/BillId'
+      responses:
+        '200':
+          description: 返回账单详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentBillDetail'
+              example:
+                bill_id: bill_20261019_sh_33901
+                order_id: ord_20261019_sh_900124
+                trip_id: trp_20261019_sh_55102
+                bill_type: TRIP_FARE
+                total_fare_cents: 7150
+                paid_amount_cents: 7150
+                currency: CNY
+                payment_status: PAID
+                payment_channel: WECHAT_PAY
+                gateway_tx_id: wx_4200002491202610198812
+                line_items:
+                  - item_code: BASE_FARE
+                    item_name: 起步费
+                    amount_cents: 1600
+                  - item_code: DISTANCE_FARE
+                    item_name: 里程费(20.45km)
+                    amount_cents: 3885
+                  - item_code: DURATION_FARE
+                    item_name: 时长费(38分钟)
+                    amount_cents: 1140
+                  - item_code: SURGE_FEE
+                    item_name: 高峰动态调价(1.2x)
+                    amount_cents: 525
+                paid_at: '2026-10-19T09:43:12Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /payments/callbacks/gateway:
+    post:
+      tags: [TripPayment]
+      summary: 第三方支付网关异步支付结果回调
+      description: |
+        外部支付网关在扣款成功或失败后回调本接口。接口不依赖用户 JWT，而是通过请求头
+        `X-Gateway-Signature`（RSA-SHA256 签名）验签，并按 `gateway_tx_id` 幂等处理，
+        更新账单状态后发布 `PaymentSucceeded` 或 `PaymentFailed` 事件。
+        提供方：`trip-payment-service`；调用方：第三方支付网关（外部系统）。
+      operationId: handlePaymentGatewayCallback
+      security: []
+      parameters:
+        - name: X-Gateway-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 第三方支付网关请求体 RSA-SHA256 签名
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bill_id, payment_attempt_id, gateway_tx_id, status, amount_cents]
+              properties:
+                bill_id:
+                  type: string
+                payment_attempt_id:
+                  type: string
+                gateway_tx_id:
+                  type: string
+                status:
+                  type: string
+                  enum: [SUCCESS, FAILED]
+                failure_reason:
+                  type: string
+                  nullable: true
+                amount_cents:
+                  type: integer
+                  format: int64
+                settled_at:
+                  type: string
+                  format: date-time
+            example:
+              bill_id: bill_20261019_sh_33901
+              payment_attempt_id: att_20261019_001
+              gateway_tx_id: wx_4200002491202610198812
+              status: SUCCESS
+              failure_reason: null
+              amount_cents: 7150
+              settled_at: '2026-10-19T09:43:12Z'
+      responses:
+        '200':
+          description: 回调验签通过并已幂等受理
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: ACK
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /drivers/{driverId}/status:
+    patch:
+      tags: [UserDriver]
+      summary: 司机切换在线/离线听单状态
+      description: |
+        司机设置出车 (`ONLINE`) 或收车 (`OFFLINE`) 状态。`user-driver-service` 校验司机驾照与营运合规状态，
+        更新权威状态后异步发布 `DriverStatusChanged` 事件同步至 `dispatch-service` 与 `location-service`。
+        提供方：`user-driver-service`；调用方：司机端 App。
+      operationId: updateDriverOnlineStatus
+      parameters:
+        - name: driverId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [online_status, city_code]
+              properties:
+                online_status:
+                  type: string
+                  enum: [ONLINE, OFFLINE]
+                city_code:
+                  type: string
+                  enum: [SH, HZ, NJ]
+            example:
+              online_status: ONLINE
+              city_code: SH
+      responses:
+        '200':
+          description: 司机在线状态已更新
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  driver_id:
+                    type: string
+                  online_status:
+                    type: string
+                    enum: [ONLINE, OFFLINE, SUSPENDED]
+                  updated_at:
+                    type: string
+                    format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 由 user-driver-service 签发，api-gateway 统一验签并解析 role(PASSENGER/DRIVER/OPS) 与 user_id
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: 客户端生成的幂等键（UUID v4），服务端缓存 24 小时防止网络重试造成重复下单、重复扣款或重复状态变更
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: 全局唯一订单标识（如 ord_20261019_sh_900124）
+    OfferId:
+      name: offerId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: 派单邀约唯一标识（如 off_20261019_00881）
+    TripId:
+      name: tripId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: 行程履约唯一标识（如 trp_20261019_sh_55102）
+    BillId:
+      name: billId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: 支付账单唯一标识（如 bill_20261019_sh_33901）
+
+  schemas:
+    GeoPoint:
+      type: object
+      required: [lat, lng]
+      properties:
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        address:
+          type: string
+
+    CreateQuoteRequest:
+      type: object
+      required: [city_code, vehicle_type, pickup, dropoff]
+      properties:
+        city_code:
+          type: string
+          enum: [SH, HZ, NJ]
+        vehicle_type:
+          type: string
+          enum: [EXPRESS, COMFORT, PREMIER]
+        pickup:
+          $ref: '#/components/schemas/GeoPoint'
+        dropoff:
+          $ref: '#/components/schemas/GeoPoint'
+
+    QuoteResponse:
+      type: object
+      properties:
+        quote_id:
+          type: string
+        city_code:
+          type: string
+          enum: [SH, HZ, NJ]
+        vehicle_type:
+          type: string
+        estimated_distance_meters:
+          type: integer
+        estimated_duration_seconds:
+          type: integer
+        surge_multiplier:
+          type: number
+          format: double
+        estimated_fare_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          example: CNY
+        pricing_rule_version:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+
+    CreateOrderRequest:
+      type: object
+      required: [quote_id, city_code, vehicle_type, pickup, dropoff]
+      properties:
+        quote_id:
+          type: string
+        city_code:
+          type: string
+          enum: [SH, HZ, NJ]
+        vehicle_type:
+          type: string
+          enum: [EXPRESS, COMFORT, PREMIER]
+        pickup:
+          $ref: '#/components/schemas/GeoPoint'
+        dropoff:
+          $ref: '#/components/schemas/GeoPoint'
+        passenger_note:
+          type: string
+          maxLength: 120
+
+    OrderCreateResponse:
+      type: object
+      properties:
+        order_id:
+          type: string
+        parent_order_id:
+          type: string
+          nullable: true
+        order_status:
+          type: string
+          enum: [CREATED, DISPATCHING, ACCEPTED, ARRIVED, IN_TRIP, COMPLETED, CANCELLED, NO_DRIVER]
+        version:
+          type: integer
+        quote_id:
+          type: string
+        estimated_fare_cents:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+
+    OrderTripViewResponse:
+      type: object
+      properties:
+        order_id:
+          type: string
+        city_code:
+          type: string
+          enum: [SH, HZ, NJ]
+        order_status:
+          type: string
+          enum: [CREATED, DISPATCHING, ACCEPTED, ARRIVED, IN_TRIP, COMPLETED, CANCELLED, NO_DRIVER]
+        version:
+          type: integer
+        trip_id:
+          type: string
+          nullable: true
+        pickup:
+          $ref: '#/components/schemas/GeoPoint'
+        dropoff:
+          $ref: '#/components/schemas/GeoPoint'
+        driver_summary:
+          type: object
+          nullable: true
+          properties:
+            driver_id:
+              type: string
+            name:
+              type: string
+            vehicle_plate:
+              type: string
+            vehicle_model:
+              type: string
+            rating:
+              type: number
+        driver_location:
+          type: object
+          nullable: true
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+            eta_seconds:
+              type: integer
+        fare_summary:
+          type: object
+          properties:
+            estimated_fare_cents:
+              type: integer
+              format: int64
+            final_fare_cents:
+              type: integer
+              format: int64
+              nullable: true
+            bill_id:
+              type: string
+              nullable: true
+            payment_status:
+              type: string
+              enum: [UNPAID, PAYING, PAID, FAILED, DEBT_PENDING]
+              nullable: true
+        updated_at:
+          type: string
+          format: date-time
+
+    AcceptOfferResponse:
+      type: object
+      properties:
+        offer_id:
+          type: string
+        order_id:
+          type: string
+        offer_status:
+          type: string
+          enum: [SENT, ACCEPTED, REJECTED, EXPIRED, ABORTED]
+        order_status:
+          type: string
+        version:
+          type: integer
+
+    CancelOrderRequest:
+      type: object
+      required: [cancelled_by, reason_code]
+      properties:
+        cancelled_by:
+          type: string
+          enum: [PASSENGER, DRIVER]
+        reason_code:
+          type: string
+          enum: [PLAN_CHANGED, WAIT_TOO_LONG, DRIVER_UNREACHABLE, VEHICLE_ISSUE, OTHER]
+        accept_cancel_fee:
+          type: boolean
+          default: false
+          description: 当存在违约取消费时，前端是否已向用户确认扣费
+
+    CancelOrderResponse:
+      type: object
+      properties:
+        order_id:
+          type: string
+        order_status:
+          type: string
+          example: CANCELLED
+        version:
+          type: integer
+        cancel_fee_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          example: CNY
+        fee_rule_code:
+          type: string
+        cancelled_at:
+          type: string
+          format: date-time
+
+    TripLocationActionRequest:
+      type: object
+      required: [driver_id, location, reported_at]
+      properties:
+        driver_id:
+          type: string
+        location:
+          $ref: '#/components/schemas/GeoPoint'
+        reported_at:
+          type: string
+          format: date-time
+
+    TripActionResponse:
+      type: object
+      properties:
+        trip_id:
+          type: string
+        order_id:
+          type: string
+        trip_status:
+          type: string
+          enum: [EN_ROUTE_PICKUP, ARRIVED, IN_TRIP, COMPLETED, CANCELLED]
+        updated_at:
+          type: string
+          format: date-time
+
+    CompleteTripRequest:
+      type: object
+      required: [driver_id, dropoff_location, actual_distance_meters, actual_duration_seconds, completed_at]
+      properties:
+        driver_id:
+          type: string
+        dropoff_location:
+          $ref: '#/components/schemas/GeoPoint'
+        actual_distance_meters:
+          type: integer
+          minimum: 0
+        actual_duration_seconds:
+          type: integer
+          minimum: 1
+        completed_at:
+          type: string
+          format: date-time
+
+    CompleteTripResponse:
+      type: object
+      properties:
+        trip_id:
+          type: string
+        order_id:
+          type: string
+        trip_status:
+          type: string
+          example: COMPLETED
+        bill_id:
+          type: string
+        total_fare_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          example: CNY
+        payment_status:
+          type: string
+          enum: [UNPAID, PAYING, PAID, FAILED, DEBT_PENDING]
+
+    PayBillResponse:
+      type: object
+      properties:
+        bill_id:
+          type: string
+        payment_attempt_id:
+          type: string
+        payment_status:
+          type: string
+          enum: [UNPAID, PAYING, PAID, FAILED, DEBT_PENDING]
+        gateway_prepay_token:
+          type: string
+          nullable: true
+        retry_count:
+          type: integer
+
+    PaymentBillDetail:
+      type: object
+      properties:
+        bill_id:
+          type: string
+        order_id:
+          type: string
+        trip_id:
+          type: string
+          nullable: true
+        bill_type:
+          type: string
+          enum: [TRIP_FARE, CANCEL_FEE]
+        total_fare_cents:
+          type: integer
+          format: int64
+        paid_amount_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        payment_status:
+          type: string
+          enum: [UNPAID, PAYING, PAID, FAILED, DEBT_PENDING]
+        payment_channel:
+          type: string
+          nullable: true
+        gateway_tx_id:
+          type: string
+          nullable: true
+        line_items:
+          type: array
+          items:
+            type: object
+            properties:
+              item_code:
+                type: string
+              item_name:
+                type: string
+              amount_cents:
+                type: integer
+                format: int64
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      required: [error_code, message, trace_id]
+      properties:
+        error_code:
+          type: string
+          description: 业务细粒度错误码（如 QUOTE_EXPIRED / ORDER_ALREADY_CANCELLED / UNPAID_DEBT_EXISTS）
+        message:
+          type: string
+        trace_id:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+  responses:
+    BadRequest:
+      description: 请求参数缺失或格式非法 (400)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error_code: INVALID_PARAMETER
+            message: 缺少必填请求头 Idempotency-Key 或坐标超出合法范围
+            trace_id: trc_9f82a10c4b11
+    Unauthorized:
+      description: 未认证、JWT 过期或外部网关签名校验失败 (401)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error_code: UNAUTHORIZED
+            message: 访问令牌无效或已过期，请重新登录
+            trace_id: trc_9f82a10c4b12
+    Forbidden:
+      description: 当前角色无权操作该资源 (403)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error_code: FORBIDDEN_RESOURCE
+            message: 无权访问非本人名下订单或司机账号已被暂停接单
+            trace_id: trc_9f82a10c4b13
+    NotFound:
+      description: 订单、邀约、行程或账单不存在 (404)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error_code: RESOURCE_NOT_FOUND
+            message: 指定的订单或账单记录不存在
+            trace_id: trc_9f82a10c4b14
+    Conflict:
+      description: 状态冲突或并发仲裁失败 (409)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error_code: ORDER_ALREADY_CANCELLED
+            message: 乘客已取消该订单，无法确认接单；或账单已支付请勿重复发起
+            trace_id: trc_9f82a10c4b15
+    UnprocessableEntity:
+      description: 业务规则校验未通过 (422)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error_code: UNPAID_DEBT_EXISTS
+            message: 您有一笔未结清的挂账订单(bill_20261019_sh_33901)，请补缴后再发起叫车；或报价已过期(QUOTE_EXPIRED)
+            trace_id: trc_9f82a10c4b16
+    TooManyRequests:
+      description: 触发城市/用户级网关限流 (429)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error_code: RATE_LIMIT_EXCEEDED
+            message: 当前高峰期请求过于频繁，请稍后重试
+            trace_id: trc_9f82a10c4b17
+    ServiceUnavailable:
+      description: 依赖的下游服务或外部支付/地图网关暂时不可用 (503)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error_code: UPSTREAM_UNAVAILABLE
+            message: 外部支付通道或地图算路服务暂时超时，请稍后重试
+            trace_id: trc_9f82a10c4b18

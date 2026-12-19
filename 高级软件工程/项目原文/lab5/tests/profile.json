@@ -1,0 +1,4 @@
+{
+  "method": "GET", "path": "/profiles/d1", "status": 200,
+  "response": {"name":"司机1","car":"白色 · 比亚迪秦","plate":"沪A·31001"}
+}

@@ -1,0 +1,61 @@
+Node.js v24.16.0  |  npm test  |  2026-12-14
+
+> hucheng-lab3@1.0.0 test
+> node --test tests/*.test.js
+
+{"time":"2026-12-14T09:11:05.884Z","event":"order.changed","id":"fd818856-806a-40ef-9706-c419897b4422","version":1,"status":"WAITING","driver":null}
+{"time":"2026-12-14T09:11:05.888Z","event":"order.changed","id":"47be7e83-2f74-4471-ae9b-d8acf42f5631","version":1,"status":"WAITING","driver":null}
+{"time":"2026-12-14T09:11:05.890Z","event":"order.changed","id":"f55e7728-a5a3-4148-91c8-84c56bf5f52b","version":1,"status":"WAITING","driver":null}
+{"time":"2026-12-14T09:11:05.890Z","event":"order.changed","id":"f55e7728-a5a3-4148-91c8-84c56bf5f52b","version":2,"status":"ACCEPTED","driver":"d1"}
+{"time":"2026-12-14T09:11:05.891Z","event":"order.changed","id":"d792654d-b6b7-4952-ab34-6785fbac201f","version":1,"status":"WAITING","driver":null}
+{"time":"2026-12-14T09:11:05.891Z","event":"order.changed","id":"f55e7728-a5a3-4148-91c8-84c56bf5f52b","version":3,"status":"ARRIVED","driver":"d1"}
+{"time":"2026-12-14T09:11:05.891Z","event":"order.changed","id":"f55e7728-a5a3-4148-91c8-84c56bf5f52b","version":4,"status":"RIDING","driver":"d1"}
+{"time":"2026-12-14T09:11:05.891Z","event":"order.changed","id":"f55e7728-a5a3-4148-91c8-84c56bf5f52b","version":5,"status":"COMPLETED","driver":"d1"}
+{"time":"2026-12-14T09:11:05.891Z","event":"order.changed","id":"d792654d-b6b7-4952-ab34-6785fbac201f","version":2,"status":"ACCEPTED","driver":"d1"}
+{"time":"2026-12-14T09:11:05.895Z","event":"order.changed","id":"b93055d9-b4ac-4f29-b916-f880cf0939bb","version":1,"status":"WAITING","driver":null}
+{"time":"2026-12-14T09:11:05.895Z","event":"order.changed","id":"b93055d9-b4ac-4f29-b916-f880cf0939bb","version":2,"status":"ACCEPTED","driver":"d1"}
+{"time":"2026-12-14T09:11:05.897Z","event":"order.changed","id":"8dfa8e34-c1aa-4ee5-8666-c7fac78f028d","version":1,"status":"WAITING","driver":null}
+{"time":"2026-12-14T09:11:05.897Z","event":"outbox.retry","orderId":"8dfa8e34-c1aa-4ee5-8666-c7fac78f028d","version":1,"target":"query","delay":300,"error":"offline"}
+{"time":"2026-12-14T09:11:05.897Z","event":"outbox.recovered","orderId":"8dfa8e34-c1aa-4ee5-8666-c7fac78f028d","version":1,"target":"query","attempts":1}
+{"time":"2026-12-14T09:11:05.901Z","event":"order.changed","id":"38df3956-3876-4d25-9d4d-d4578c68de4c","version":1,"status":"WAITING","driver":null}
+{"time":"2026-12-14T09:11:05.901Z","event":"offered","orderId":"38df3956-3876-4d25-9d4d-d4578c68de4c","driver":"d1","offer":"4860a386-b225-4856-8167-24fa3acd4209","expires":1797239495899}
+{"time":"2026-12-14T09:11:05.902Z","event":"reserved","orderId":"38df3956-3876-4d25-9d4d-d4578c68de4c","driver":"d1","offer":"4860a386-b225-4856-8167-24fa3acd4209"}
+{"time":"2026-12-14T09:11:05.902Z","event":"order.changed","id":"38df3956-3876-4d25-9d4d-d4578c68de4c","version":2,"status":"ACCEPTED","driver":"d1"}
+{"time":"2026-12-14T09:11:05.902Z","event":"confirm.retry","orderId":"38df3956-3876-4d25-9d4d-d4578c68de4c","driver":"d1","delay":350,"error":"lost response"}
+{"time":"2026-12-14T09:11:05.904Z","event":"order.changed","id":"38df3956-3876-4d25-9d4d-d4578c68de4c","version":3,"status":"CANCELLED","driver":"d1"}
+{"time":"2026-12-14T09:11:05.904Z","event":"released","orderId":"38df3956-3876-4d25-9d4d-d4578c68de4c","offer":"4860a386-b225-4856-8167-24fa3acd4209","driver":"d1"}
+{"time":"2026-12-14T09:11:05.904Z","event":"order.changed","id":"30a054d0-c338-4bc3-bee2-19d817ae819e","version":1,"status":"WAITING","driver":null}
+{"time":"2026-12-14T09:11:05.904Z","event":"offered","orderId":"30a054d0-c338-4bc3-bee2-19d817ae819e","driver":"d1","offer":"c233c4ab-9fee-461c-9d08-8129da81cf0b","expires":1797239496899}
+{"time":"2026-12-14T09:11:05.904Z","event":"reserved","orderId":"30a054d0-c338-4bc3-bee2-19d817ae819e","driver":"d1","offer":"c233c4ab-9fee-461c-9d08-8129da81cf0b"}
+{"time":"2026-12-14T09:11:05.905Z","event":"order.changed","id":"30a054d0-c338-4bc3-bee2-19d817ae819e","version":2,"status":"ACCEPTED","driver":"d1"}
+✔ 并行重试仅写一单，订单与两个投递目标落库，重开可查 (5.423208ms)
+✔ Outbox 写入失败时订单与去重键一起回滚 (2.139375ms)
+✔ 重复接单、越权、结束后重试与新订单互不影响 (3.727334ms)
+✔ 乱序快照、重复事件与司机资料降级 (3.157916ms)
+✔ 事件按目的地独立重试，投递成功后不再重复发送 (1.933ms)
+✔ 订单已确认但回复丢失，重启派单后恢复，迟到取消不释放新占用 (7.730291ms)
+▶ 平台联调与进程故障恢复
+  ✔ 两司机抢单、跨账户拒绝、下线完成、历史查询、读模型追赶 (601.136916ms)
+  ✔ 同一司机抢两单，停派单服务后取消、资料降级、积压释放与再叫车 (665.23625ms)
+  ✔ 预占时 Order 离线，两服务重启后继续确认，取消与上车互斥 (512.05725ms)
+  ✔ 取消和接单竞争后释放司机，等待中的派单重启后保留 (234.939791ms)
+  ✔ 下线拒绝、司机拒单、迟到接单与匹配终止 (4311.572541ms)
+  ✔ 没有在线司机时到期结束，刷新后查询相同结果 (4341.905667ms)
+  ✔ 六个账号使用编号，乘客3可叫车并查到司机3资料 (147.739416ms)
+✔ 平台联调与进程故障恢复 (10934.131291ms)
+✔ 报价使用分，校验起终点 (0.405459ms)
+✔ 接单排他、到达后才可上车，重复操作保留首次时间与费用 (0.169375ms)
+✔ 取消先于接单或上车，终态不可逆 (0.103167ms)
+✔ 派单与匹配截止时间均为开区间 (0.062375ms)
+✔ 应用层先识别重复请求，避免报价依赖故障阻塞重放 (0.195209ms)
+✔ 应用层在报价等待结束后重新检查活动订单 (0.072375ms)
+✔ 页面以写响应为准，同步完成后清除提示，迟到占用不能复活终态 (0.710625ms)
+✔ 司机后接的订单可能创建得更早，切换时保持活动行程 (0.097875ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10988.024084

@@ -1,0 +1,185 @@
+syntax = "proto3";
+
+package hucheng.ride.internal.v1;
+
+option java_multiple_files = true;
+option java_package = "com.hucheng.ride.internal.v1";
+option go_package = "github.com/hucheng-ride/contracts/internal/v1;internalv1";
+
+// ============================================================================
+// 沪程出行内部微服务同步 gRPC 契约定义 (v1)
+// 用于核心链路低延迟、强类型、高频内部同步调用
+// ============================================================================
+
+// ---------------------------- 公共数据结构 ----------------------------
+
+message GeoPoint {
+  double lat = 1;           // 纬度 (WGS-84 / GCJ-02 统一坐标系)
+  double lng = 2;           // 经度
+  string address = 3;       // 地址描述
+}
+
+message Money {
+  int64 amount_cents = 1;   // 金额（单位：分，避免浮点精度丢失）
+  string currency = 2;      // 币种，固定 "CNY"
+}
+
+// ------------------------ 1. 报价计费服务 (pricing-service) ------------------------
+
+service PricingService {
+  // 下单前校验报价快照未过期、未被篡改并锁定该报价 (order-service -> pricing-service)
+  rpc ValidateAndLockQuote(ValidateAndLockQuoteRequest) returns (ValidateAndLockQuoteResponse);
+
+  // 取消订单时同步核算违约取消费 (order-service -> pricing-service)
+  rpc CalculateCancelFee(CalculateCancelFeeRequest) returns (CalculateCancelFeeResponse);
+
+  // 行程结束时同步计算最终实付费用明细 (trip-payment-service -> pricing-service)
+  rpc CalculateTripFare(CalculateTripFareRequest) returns (CalculateTripFareResponse);
+}
+
+message ValidateAndLockQuoteRequest {
+  string quote_id = 1;
+  string passenger_id = 2;
+  string city_code = 3;         // SH / HZ / NJ
+  string vehicle_type = 4;      // EXPRESS / COMFORT / PREMIER
+  string order_id = 5;
+}
+
+message ValidateAndLockQuoteResponse {
+  bool valid = 1;
+  string reject_reason = 2;     // QUOTE_EXPIRED / QUOTE_NOT_FOUND / CITY_MISMATCH
+  Money estimated_fare = 3;
+  double surge_multiplier = 4;
+  string pricing_rule_version = 5;
+}
+
+message CalculateCancelFeeRequest {
+  string order_id = 1;
+  string city_code = 2;
+  string cancelled_by = 3;          // PASSENGER / DRIVER / SYSTEM
+  string order_status_at_cancel = 4; // DISPATCHING / ACCEPTED / ARRIVED
+  int64 seconds_since_accepted = 5; // 接单至取消间隔秒数
+  bool driver_arrived = 6;          // 司机是否已到达上车点
+}
+
+message CalculateCancelFeeResponse {
+  Money cancel_fee = 1;
+  string fee_rule_code = 2;     // FREE_WINDOW / LATE_CANCEL_FIXED / ARRIVED_NO_SHOW
+  string explanation = 3;
+}
+
+message FareLineItem {
+  string item_code = 1;         // BASE_FARE / DISTANCE_FARE / DURATION_FARE / WAIT_FEE / SURGE_FEE
+  string item_name = 2;
+  Money amount = 3;
+}
+
+message CalculateTripFareRequest {
+  string order_id = 1;
+  string trip_id = 2;
+  string quote_id = 3;
+  string city_code = 4;
+  string vehicle_type = 5;
+  int32 actual_distance_meters = 6;
+  int32 actual_duration_seconds = 7;
+  int32 waiting_seconds = 8;    // 司机到达上车点后超免等时长的等待秒数
+}
+
+message CalculateTripFareResponse {
+  Money total_fare = 1;
+  double surge_multiplier = 2;
+  repeated FareLineItem line_items = 3;
+  string pricing_rule_version = 4;
+}
+
+// ------------------------ 2. 实时位置服务 (location-service) ------------------------
+
+service LocationService {
+  // 高频检索指定城市与坐标半径内活跃可用司机 (dispatch-service -> location-service)
+  rpc SearchNearbyDrivers(SearchNearbyDriversRequest) returns (SearchNearbyDriversResponse);
+}
+
+message SearchNearbyDriversRequest {
+  string city_code = 1;         // SH / HZ / NJ
+  GeoPoint pickup_point = 2;
+  int32 radius_meters = 3;      // 扩圈半径：2000 / 4000 / 6000
+  int32 max_candidates = 4;     // 最多返回候选人数（如 20）
+  string vehicle_type = 5;
+  repeated string exclude_driver_ids = 6; // 排除本单已拒绝/超时的司机
+}
+
+message NearbyDriver {
+  string driver_id = 1;
+  double lat = 2;
+  double lng = 3;
+  int32 straight_distance_meters = 4;
+  int32 estimated_eta_seconds = 5;
+  int64 last_reported_epoch_ms = 6;
+}
+
+message SearchNearbyDriversResponse {
+  repeated NearbyDriver drivers = 1;
+}
+
+// ------------------------ 3. 叫车订单服务 (order-service) ------------------------
+
+service OrderService {
+  // 司机确认接单时由派单服务同步发起 CAS 原子仲裁，防止“取消与接单并发冲突”
+  // (dispatch-service -> order-service)
+  rpc ConfirmOrderAccepted(ConfirmOrderAcceptedRequest) returns (ConfirmOrderAcceptedResponse);
+}
+
+message ConfirmOrderAcceptedRequest {
+  string order_id = 1;
+  string dispatch_task_id = 2;
+  string offer_id = 3;
+  string driver_id = 4;
+  string vehicle_plate = 5;
+  int32 expected_version = 6;   // 乐观锁版本号
+  int32 estimated_pickup_eta_seconds = 7;
+}
+
+message ConfirmOrderAcceptedResponse {
+  bool accepted = 1;
+  string conflict_code = 2;     // "" / ORDER_ALREADY_CANCELLED / ORDER_ALREADY_ACCEPTED / ORDER_EXPIRED
+  int32 new_version = 3;
+  string order_status = 4;      // ACCEPTED / CANCELLED / NO_DRIVER
+}
+
+// ------------------------ 4. 派单匹配服务 (dispatch-service) ------------------------
+
+service DispatchService {
+  // 订单在派单中被取消时，同步终止当前派单任务并立即释放邀约锁定中的司机
+  // (order-service -> dispatch-service)
+  rpc AbortDispatchTask(AbortDispatchTaskRequest) returns (AbortDispatchTaskResponse);
+}
+
+message AbortDispatchTaskRequest {
+  string order_id = 1;
+  string reason = 2;            // PASSENGER_CANCELLED / SYSTEM_TIMEOUT
+}
+
+message AbortDispatchTaskResponse {
+  bool aborted = 1;
+  repeated string released_driver_ids = 2;
+}
+
+// ------------------------ 5. 身份与运力资料服务 (user-driver-service) ------------------------
+
+service UserDriverService {
+  // 下单前校验乘客身份有效性、是否被封禁及是否存在未结清挂账欠款
+  // (order-service -> user-driver-service)
+  rpc VerifyPassengerEligibility(VerifyPassengerEligibilityRequest) returns (VerifyPassengerEligibilityResponse);
+}
+
+message VerifyPassengerEligibilityRequest {
+  string passenger_id = 1;
+  string city_code = 2;
+}
+
+message VerifyPassengerEligibilityResponse {
+  bool eligible = 1;
+  string block_reason = 2;      // "" / ACCOUNT_SUSPENDED / UNPAID_DEBT_EXISTS
+  string unpaid_bill_id = 3;    // 若存在挂账，返回待补缴账单 ID 引导支付
+  Money unpaid_amount = 4;
+}
